@@ -65,6 +65,133 @@
     if (!box.children.length) box.hidden = true;
   }
 
+  // ---------- sticker slap picker ----------
+  // The list is MINIMARU_SLAPS in catalog.js. Tapping a design shows it and points the Buy button at that design on Etsy.
+  var SLAPS = (function () {
+    var cfg = window.MINIMARU_SLAPS;
+    var p = cfg && BY_ID[cfg.product];
+    if (!cfg || !p || !cfg.items || !cfg.items.length) return null;
+    return { product: p, items: cfg.items };
+  })();
+  function renderSlaps() {
+    var box = $("#slaps");
+    if (!box || !SLAPS || SLAPS.product.stock <= 0) return;
+    var p = SLAPS.product, items = SLAPS.items;
+    var photo = $("#slap-img"), buy = $("#slap-buy"), grid = $("#slap-grid");
+    var buttons = [];
+    var chosen = null;
+    function big(it) { return "assets/shop/stickers/" + it.id + "-lg.webp"; }
+    function small(it) { return "assets/shop/stickers/" + it.id + ".webp"; }
+    function look(it) {
+      photo.onerror = function () { photo.onerror = null; photo.src = small(it); };
+      photo.src = big(it);
+      photo.alt = it.name + " sticker slap";
+      $("#slap-name").textContent = it.name;
+    }
+    function choose(it) {
+      chosen = it;
+      look(it);
+      buy.href = p.etsy + "?variation0=" + encodeURIComponent(it.variation);
+      buy.textContent = it.soldOut ? "Sold out · View on Etsy" : "Buy on Etsy";
+      buy.setAttribute("aria-label", (it.soldOut ? "View " : "Buy ") + it.name + " sticker on Etsy");
+      buttons.forEach(function (b, i) {
+        var on = items[i] === it;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    items.forEach(function (it) {
+      var b = el("button", "slap" + (it.soldOut ? " is-gone" : ""));
+      b.type = "button";
+      var pic = el("span", "slap-pic");
+      var im = el("img");
+      im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.width = 272; im.height = 104;
+      im.src = small(it);
+      pic.appendChild(im);
+      b.appendChild(pic);
+      b.appendChild(el("span", "slap-name", it.soldOut ? it.name + " · sold out" : it.name));
+      b.addEventListener("click", function () { choose(it); });
+      // With a mouse, pointing at a design shows it; clicking keeps it.
+      if (CAN_HOVER) {
+        b.addEventListener("pointerenter", function () { look(it); });
+        b.addEventListener("pointerleave", function () { if (chosen) look(chosen); });
+      }
+      buttons.push(b);
+      grid.appendChild(b);
+    });
+    var price = priceNode(p); price.id = "slap-price";
+    $("#slap-price").replaceWith(price);
+    $("#slap-count").textContent = items.length + " designs";
+    choose(items.filter(function (it) { return !it.soldOut; })[0] || items[0]);
+    box.hidden = false;
+  }
+
+  // ---------- join the crew (email sign-up) ----------
+  // Sends { type: "signup", email } to CONFIG.SHEET_ENDPOINT (google-apps-script/Code.gs).
+  function initCrew() {
+    var open = $("#crew-open"), form = $("#crew-form"), email = $("#crew-email"), msg = $("#crew-msg"), send = $("#crew-send");
+    if (!open || !form) return;
+    var KEY = "minimaru-crew";
+    var busy = false;
+    // The line about the drop goes away once the drop time has passed.
+    var at = CONFIG.DROP_AT ? new Date(CONFIG.DROP_AT).getTime() : NaN;
+    if (isNaN(at) || at <= Date.now()) { var d = $("#crew-drop"); if (d) d.hidden = true; }
+
+    function say(text, bad) {
+      msg.textContent = text; msg.hidden = !text;
+      msg.classList.toggle("is-bad", !!bad);
+    }
+    function joined() {
+      open.hidden = true; form.hidden = true;
+      say("You're in. Keep an eye on your inbox.");
+    }
+    try { if (localStorage.getItem(KEY)) joined(); } catch (ignore) {}
+
+    open.addEventListener("click", function () {
+      open.hidden = true; form.hidden = false;
+      open.setAttribute("aria-expanded", "true");
+      email.focus();
+    });
+    email.addEventListener("input", function () { email.removeAttribute("aria-invalid"); say(""); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var value = email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+        email.setAttribute("aria-invalid", "true");
+        say("Check that email address.", true);
+        email.focus();
+        return;
+      }
+      // Spam trap: real people never see or fill this field.
+      if (form.elements.website.value) { joined(); return; }
+      if (!CONFIG.SHEET_ENDPOINT) {
+        say("Sign-ups aren't switched on yet. Follow us on Instagram for now.", true);
+        return;
+      }
+      busy = true; send.disabled = true; send.textContent = "Joining";
+      say("");
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+      fetch(CONFIG.SHEET_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ type: "signup", email: value, website: "" }),
+        redirect: "follow",
+        signal: ctl ? ctl.signal : undefined
+      }).then(function (r) { return r.json(); }).then(function (out) {
+        if (!out || !out.ok) throw new Error("not saved");
+        try { localStorage.setItem(KEY, "1"); } catch (ignore) {}
+        joined();
+      }).catch(function () {
+        say("That didn't go through. Please try again.", true);
+      }).then(function () {
+        clearTimeout(timer);
+        busy = false; send.disabled = false; send.textContent = "Join";
+      });
+    });
+  }
+
   // ---------- grid ----------
   var SERIES = window.MINIMARU_SERIES || [];
   var activeSeries = "All";
@@ -128,7 +255,9 @@
     var shown = ITEMS.filter(matches);
     shown.forEach(function (p, i) {
       var a = el("a", "card shop-card" + (p.stock <= 0 ? " is-gone" : ""));
-      a.href = "#p=" + p.id;
+      // The sticker card jumps to its own picker section instead of the pop-up.
+      var picker = p.picker && SLAPS && p.stock > 0 ? document.getElementById(p.picker) : null;
+      a.href = picker ? "#" + p.picker : "#p=" + p.id;
       var media = el("div", "card-media");
       var im = el("img");
       im.alt = p.name; im.loading = "lazy"; im.decoding = "async"; im.width = 600; im.height = 750;
@@ -145,6 +274,7 @@
         });
       }
       if (p.stock <= LOW_STOCK) media.appendChild(el("span", "badge", stockText(p)));
+      else if (picker) media.appendChild(el("span", "badge badge-sale", SLAPS.items.length + " designs"));
       else if (p.was) media.appendChild(el("span", "badge badge-sale", pctOff(p) + "% off"));
       a.appendChild(media);
       var body = el("div", "card-body");
@@ -264,5 +394,7 @@
   renderFilters();
   renderTypes();
   renderGrid();
+  renderSlaps();
+  initCrew();
   route();
 })();

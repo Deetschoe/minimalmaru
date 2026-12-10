@@ -45,7 +45,7 @@
     <section class="intro wrap">
       <p class="eyebrow">ミニマル · Est. 2020</p>
       <h1>Minimal anime apparel.</h1>
-      <p class="lede">Japanese-inspired design with our own embroidered art, on hoodies, jackets, shirts and hats. Browse the collection here, then buy on our Etsy shop.</p>
+      <p class="lede">Japanese-inspired design with our own embroidered art. Browse here, buy on our Etsy shop.</p>
       <p class="intro-actions">
         <a class="btn btn-primary" href="#shop">See the collection</a>
         <a class="btn" href="https://www.etsy.com/shop/minimalanimeclothes" target="_blank" rel="noopener">Visit our Etsy shop</a>
@@ -83,16 +83,88 @@
       <div class="grid" id="shop-grid">
         <noscript>This page needs JavaScript turned on to show the collection. You can also browse it on <a href="https://www.etsy.com/shop/minimalanimeclothes">our Etsy shop</a>.</noscript>
       </div>
-      <p class="fineprint">Prices and stock are from our Etsy shop and can change. Sizes, designs and checkout are all on Etsy.</p>
+      <p class="fineprint">Prices and stock come from our Etsy shop. Checkout is on Etsy.</p>
     </section>
 
-    <!-- Reviews: real Etsy reviews, word for word. The numbers were read off the Etsy shop page on Dec 10, 2026. -->
+    <!-- Sticker slaps: every design on the Etsy listing. The list is MINIMARU_SLAPS in catalog.js; shop.js draws it. -->
+    <section class="slaps" id="slaps" hidden>
+      <div class="wrap">
+        <div class="section-head slaps-head">
+          <div>
+            <p class="eyebrow">Sticker slaps</p>
+            <h2>Pick your slap.</h2>
+          </div>
+          <p class="muted" id="slap-count"></p>
+        </div>
+        <div class="slaps-layout">
+          <div class="slap-view">
+            <div class="slap-photo"><img id="slap-img" alt="" width="720" height="300" decoding="async"></div>
+            <div class="slap-info">
+              <div>
+                <h3 id="slap-name"></h3>
+                <p class="price" id="slap-price"></p>
+              </div>
+              <a class="btn btn-primary" id="slap-buy" target="_blank" rel="noopener">Buy on Etsy</a>
+            </div>
+            <p class="hint">3 x 6 in · waterproof · opens Etsy with this design picked</p>
+          </div>
+          <div class="slap-grid" id="slap-grid" role="group" aria-label="Sticker designs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Join the crew: the email goes to the Google Sheet (same one as creator applications). Logic is in shop.js. -->
+    <section class="crew" id="crew">
+      <div class="wrap crew-inner">
+        <!-- A real photo of ours (Random/Media/2025 phptos/12.jpg). Never swap in an AI-made picture here. -->
+        <img class="crew-photo" src="assets/brand/crew-photo.webp" alt="Two friends smiling, wearing our orange crewneck and light blue beanie" width="800" height="1000" loading="lazy" decoding="async">
+        <div class="crew-text">
+          <p class="eyebrow">Join the crew</p>
+          <h2>Like what you see? Get in.</h2>
+          <p class="crew-copy">Discounts, early sneak peeks and first word on new pieces.<span id="crew-drop"> Sign up and we'll send you a reminder for the drop, with a 15% off code for it.</span></p>
+          <div class="crew-action">
+            <button type="button" class="btn btn-primary" id="crew-open" aria-expanded="false" aria-controls="crew-form">Sign up</button>
+            <form class="crew-form" id="crew-form" hidden novalidate>
+              <label class="sr-only" for="crew-email">Your email</label>
+              <input id="crew-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Your email" maxlength="120" required>
+              <div class="hp" aria-hidden="true"><label for="crew-website">Leave this empty</label><input id="crew-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+              <button type="submit" class="btn btn-primary" id="crew-send">Join</button>
+            </form>
+            <p class="crew-msg" id="crew-msg" role="status" aria-live="polite" hidden></p>
+          </div>
+          <p class="hint">Unsubscribe any time.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="support-cta">
+      <div class="wrap">
+        <a class="btn btn-primary" href="support/">Need Support? Tap Here.</a>
+      </div>
+    </section>
+
+    <section class="creators-cta">
+      <div class="wrap creators-cta-inner">
+        <div class="creators-cta-text">
+          <!-- A real photo of ours (Random/Media/2025 phptos). Never swap in an AI-made picture here. -->
+          <img class="creators-cta-photo" src="assets/brand/creator-smile.webp" alt="A creator smiling in our light blue beanie" width="720" height="720" loading="lazy" decoding="async">
+          <div>
+            <p class="eyebrow">Creator program</p>
+            <h2>Interested in our creator program?</h2>
+            <p class="muted">Three quick questions, then pick your designs.</p>
+          </div>
+        </div>
+        <a class="btn btn-primary cta-buddy" href="creators.html"><img src="assets/brand/pineabur-camera.webp" alt="" width="200" height="220" loading="lazy" decoding="async">Apply to the creator program</a>
+      </div>
+    </section>
+
+    <!-- Reviews: real Etsy reviews, word for word. The Etsy numbers were read off the Etsy shop page on Dec 10, 2026.
+         The Shopify line is the owner's own record of the previous store. -->
     <section class="reviews" id="reviews">
       <div class="wrap">
         <div class="reviews-head">
-          <p class="eyebrow">From our Etsy shop</p>
-          <h2><span class="stars" aria-hidden="true">★★★★★</span> 5.0 across 137 reviews.</h2>
-          <p class="muted">600+ orders on Etsy so far. Here's what a few buyers said, word for word.</p>
+          <h2><span class="stars" aria-hidden="true">★★★★★</span> 5.0 from 137 reviews on Etsy</h2>
+          <a class="reviews-more" href="https://www.etsy.com/shop/minimalanimeclothes#reviews" target="_blank" rel="noopener">Read them on Etsy</a>
         </div>
         <div class="reviews-grid">
           <figure class="review">
@@ -108,30 +180,13 @@
             <figcaption>Oona <span>Sep 2025</span></figcaption>
           </figure>
         </div>
-        <p class="reviews-more"><a href="https://www.etsy.com/shop/minimalanimeclothes#reviews" target="_blank" rel="noopener">Read all 137 reviews on Etsy</a></p>
-      </div>
-    </section>
-
-    <section class="support-cta">
-      <div class="wrap">
-        <a class="btn btn-primary" href="support/">Need Support? Tap Here.</a>
-      </div>
-    </section>
-
-    <section class="creators-cta">
-      <div class="wrap creators-cta-inner">
-        <div>
-          <p class="eyebrow">Creator program</p>
-          <h2>Interested in our creator program?</h2>
-          <p class="muted">Answer three quick questions and pick out the designs and sizes you'd like.</p>
-        </div>
-        <a class="btn btn-primary cta-buddy" href="creators.html"><img src="assets/brand/pineabur-camera.webp" alt="" width="200" height="220" loading="lazy" decoding="async">Apply to the creator program</a>
+        <p class="reviews-note">That's just Etsy. Our previous Shopify store: 1,000+ five-star reviews, 30,000+ orders worldwide.</p>
       </div>
     </section>
 
   </main>
 
-  <footer class="site-footer has-art from-soft">
+  <footer class="site-footer has-art">
     <!-- The footer art: Branding/Header.jpg, made twice as big. It fades in from the page colour. -->
     <div class="footer-art" aria-hidden="true">
       <img src="assets/brand/footer-art.webp" alt="" width="1470" height="490" loading="lazy" decoding="async">

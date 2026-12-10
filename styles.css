@@ -47,7 +47,7 @@ a { color: inherit; }
 
 .site-header {
   position: sticky; top: 0; z-index: 20;
-  background: rgba(255, 255, 255, .96);
+  background: #fff;
   border-bottom: 1px solid var(--line);
 }
 .header-inner {
@@ -607,25 +607,75 @@ button.card-tap {
 .header-nav a[aria-current="page"] { border-bottom-color: var(--ink); }
 @media (max-width: 359px) { .nav-long { display: none; } }
 
-/* ---------- home: reviews ---------- */
+/* ---------- home: reviews (kept small on purpose) ---------- */
 
-.reviews { border-top: 1px solid var(--line); padding: 56px 0; }
-.reviews-head { text-align: center; margin-bottom: 26px; }
-.reviews-head h2 { margin-bottom: 6px; }
-.reviews-head .muted { margin: 0; }
-.stars { display: block; margin-bottom: 8px; font-size: .62em; letter-spacing: .18em; }
-.reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.reviews { border-top: 1px solid var(--line); padding: 36px 0 40px; }
+.reviews-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 14px; }
+.reviews-head h2 { font-size: 17px; }
+.stars { margin-right: 4px; letter-spacing: .1em; }
+.reviews-more { font-size: 13px; white-space: nowrap; }
+.reviews-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .review {
-  margin: 0; padding: 22px 22px 18px; background: #fff;
-  border: 1px solid var(--ink); border-radius: var(--radius);
-  display: flex; flex-direction: column; gap: 16px;
+  margin: 0; padding: 14px 16px; background: #fff;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 10px;
 }
-.review blockquote { margin: 0; font-size: 15px; line-height: 1.55; }
+.review blockquote { margin: 0; font-size: 13.5px; line-height: 1.5; color: #333; }
 .review blockquote::before { content: "\201C"; }
 .review blockquote::after { content: "\201D"; }
-.review figcaption { margin-top: auto; font-size: 13px; font-weight: 600; }
+.review figcaption { margin-top: auto; font-size: 12px; font-weight: 600; }
 .review figcaption span { margin-left: 6px; font-weight: 400; color: var(--muted); }
-.reviews-more { margin: 22px 0 0; text-align: center; font-size: 14px; }
+.reviews-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+
+/* ---------- home: sticker slap picker ---------- */
+
+.slaps { border-top: 1px solid var(--line); padding: 48px 0; scroll-margin-top: 64px; }
+.slaps-head { align-items: flex-end; }
+.slaps-head .eyebrow { margin-bottom: 6px; }
+.slaps-head > .muted { margin: 0; font-size: 14px; }
+.slaps-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+.slap-view { position: sticky; top: 84px; }
+.slap-photo { aspect-ratio: 12 / 5; background: var(--soft); overflow: hidden; }
+.slap-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.slap-info { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.slap-info h3 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.2; }
+.slap-info .price { margin-top: 2px; }
+.slap-info .btn { flex: 0 0 auto; }
+.slap-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px; }
+.slap { display: block; width: 100%; padding: 0; font: inherit; color: var(--ink); background: none; border: 0; cursor: pointer; text-align: left; }
+.slap-pic { display: block; aspect-ratio: 272 / 104; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.slap-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.slap-name { display: block; margin-top: 5px; font-size: 13px; line-height: 1.3; }
+.slap:hover .slap-pic { border-color: var(--ink); }
+.slap.is-active .slap-pic { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.slap.is-active .slap-name { font-weight: 600; }
+.slap.is-gone .slap-pic img { opacity: .45; }
+.slap.is-gone .slap-name { color: var(--muted); }
+
+/* ---------- home: join the crew ---------- */
+
+.crew { border-top: 1px solid var(--line); padding: 48px 0; scroll-margin-top: 64px; }
+.crew-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+.crew-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; max-height: 460px; object-fit: cover; object-position: 50% 18%; background: var(--soft); }
+.crew-text { max-width: 480px; }
+.crew h2 { margin-bottom: 8px; }
+.crew-copy { margin: 0 0 20px; color: #3a3a3a; }
+.crew .btn { min-height: 48px; }
+.crew #crew-open { min-width: 200px; }
+.crew-form { display: flex; gap: 8px; max-width: 420px; }
+.crew-form[hidden] { display: none; }
+.crew-form input[type="email"] { flex: 1 1 auto; width: auto; min-width: 0; min-height: 48px; }
+.crew-form .btn { flex: 0 0 auto; }
+.crew-msg { margin: 10px 0 0; font-size: 15px; font-weight: 600; }
+.crew-msg.is-bad { color: var(--danger); font-size: 14px; font-weight: 400; }
+.crew .hint { margin-top: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- creator program: a real photo ---------- */
+
+.creators-cta-text { display: flex; align-items: center; gap: 20px; flex: 1 1 420px; min-width: 0; }
+.creators-cta-photo { flex: 0 0 auto; width: 132px; height: 132px; object-fit: cover; border-radius: var(--radius); background: #e9e9e6; }
+.intro-photo { display: block; width: 112px; height: 112px; margin: 0 auto 18px; object-fit: cover; border-radius: 50%; background: var(--soft); }
 
 /* ---------- creators: copy link ---------- */
 
@@ -642,7 +692,32 @@ button.card-tap {
 .footer-art.is-small img { height: clamp(130px, 19vw, 260px); }
 
 @media (max-width: 800px) {
-  .reviews { padding: 40px 0; }
-  .reviews-grid { grid-template-columns: 1fr; gap: 12px; }
-  .review { padding: 18px 18px 16px; gap: 12px; }
+  /* reviews: one row you swipe sideways, so the section stays short */
+  .reviews { padding: 28px 0 32px; }
+  .reviews-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  .review { flex: 0 0 82%; scroll-snap-align: start; }
+
+  /* sticker picker: the chosen design stays pinned under the header while you browse the rest */
+  .slaps { padding: 36px 0; }
+  .slaps-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .slap-view { top: 64px; z-index: 5; background: #fff; padding: 8px 0 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .slap-view .hint { display: none; }
+  .slap-photo { max-width: 360px; margin: 0 auto; }
+  .slap-info { margin-top: 10px; }
+  .slap-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; padding-top: 10px; }
+  .slap-name { font-size: 12px; }
+
+  .crew { padding: 36px 0; }
+  .crew-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .crew-photo { aspect-ratio: 4 / 3; max-height: none; object-position: 50% 12%; }
+  .crew-text { max-width: none; }
+  .creators-cta-text { gap: 14px; flex-basis: 100%; }
+  .creators-cta-photo { width: 96px; height: 96px; }
+  .creators-cta h2 { font-size: 20px; line-height: 1.25; }
+  .creators-cta .eyebrow { margin-bottom: 6px; }
+  .creators-cta .muted { display: none; }
+  .intro-photo { width: 88px; height: 88px; margin-bottom: 14px; }
+}
+@media (max-width: 420px) {
+  .crew #crew-open { width: 100%; }
 }

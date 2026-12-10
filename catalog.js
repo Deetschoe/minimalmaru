@@ -17,6 +17,7 @@
   - Put on the home hero: add its id to MINIMARU_FEATURED at the bottom.
                          If you change the FIRST entry, also update the
                          <link rel="preload"> photo near the top of index.html to match.
+  - Sticker designs:     the list is MINIMARU_SLAPS, below the products.
   - Add a product:       copy a block, give it a new unique `id`, set `etsy` to the listing
                          link, and add photos as assets/shop/<id>-1.webp, -2.webp ... (set `images`).
                          Then run  sh tools/make-thumbs.sh  to make the small copies phones load.
@@ -469,9 +470,43 @@ window.MINIMARU_SHOP = [
       "3 x 6 inch sticker slaps - waterproof high quality material"
     ],
     notes: [],
-    was: 10.0
+    was: 10.0,
+    picker: "slaps"
   }
 ];
+
+/*
+  Sticker slap picker (the "Pick your slap" section on the home page).
+  One entry per design on the Etsy listing. `variation` is Etsy's own number for that
+  design: the Buy button adds it to the listing link (?variation0=NUMBER) so Etsy opens
+  with that design already chosen. Read from the listing on Dec 10, 2026.
+
+  - A design sells out:   add  soldOut: true  to its line
+  - New design on Etsy:   add a line (the number is in the listing's "Design" menu; the
+                          sync script in tools/ reads it for you) and add two pictures:
+                          assets/shop/stickers/<id>.webp     small cut-out (272 x 104)
+                          assets/shop/stickers/<id>-lg.webp  bigger photo  (720 x 300)
+  Price and sale price come from the "anime-sticker-slap" product above.
+*/
+window.MINIMARU_SLAPS = {
+  product: "anime-sticker-slap",
+  items: [
+    { id: "luffy",      name: "Luffy",      variation: "7411421502" },
+    { id: "chopper",    name: "Chopper",    variation: "7352073949" },
+    { id: "zoro",       name: "Zoro",       variation: "7352073947" },
+    { id: "shanks",     name: "Shanks",     variation: "7411421500" },
+    { id: "nami",       name: "Nami",       variation: "7352073945" },
+    { id: "franky",     name: "Franky",     variation: "7411421498" },
+    { id: "usopp",      name: "Usopp",      variation: "7352073943" },
+    { id: "brook",      name: "Brook",      variation: "7352073941" },
+    { id: "sanji",      name: "Sanji",      variation: "7411421496" },
+    { id: "jinbe",      name: "Jinbe",      variation: "7352073939" },
+    { id: "doflamingo", name: "Doflamingo", variation: "7352073937" },
+    { id: "jotaro",     name: "Jotaro",     variation: "7352073935" },
+    { id: "ae86",       name: "AE86",       variation: "7411421494" },
+    { id: "kokushibo",  name: "Kokushibo",  variation: "7352073933" }
+  ]
+};
 
 // Photos shown at the top of the home page: [product id, photo number].
 window.MINIMARU_FEATURED = [
