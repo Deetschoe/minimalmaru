@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Wordmark font: loaded without holding up the first paint. -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru.shop&amp;display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru.shop&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap"></noscript>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -27,13 +27,24 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="./" aria-label="Minimaru home">
+      <a class="brand" href="./" aria-label="Minimaru Clothing home">
         <img src="assets/logo-sm.webp" alt="" width="36" height="36">
-        <span class="brand-name">Minimaru.shop</span>
+        <span class="brand-name">Minimaru<span class="brand-sub"> Clothing</span></span>
       </a>
       <nav class="header-nav" aria-label="Main">
-        <a href="./">Shop</a>
-        <a href="creators.html" aria-current="page">Creator<span class="nav-long"> Program</span></a>
+        <a href="./#shop">Shop</a>
+        <details class="nav-menu">
+          <summary>Collections</summary>
+          <div class="nav-menu-list">
+            <a href="./#c=one-piece">One Piece</a>
+            <a href="./#c=jojos-bizarre-adventure">JoJo's Bizarre Adventure</a>
+            <a href="./#c=demon-slayer">Demon Slayer</a>
+            <a href="./#c=japan">Japan</a>
+            <a href="./#c=pineabur">Pineabur</a>
+            <a href="./#slaps">Sticker Slaps</a>
+          </div>
+        </details>
+        <a class="nav-icon" href="./#search" aria-label="Search the shop"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
       </nav>
     </div>
   </header>
@@ -42,8 +53,6 @@
 
     <div id="screen-pick">
     <section class="intro wrap">
-      <!-- A real photo of ours. Never swap in an AI-made picture here. -->
-      <img class="intro-photo" src="assets/brand/creator-smile.webp" alt="A creator smiling in our light blue beanie" width="720" height="720" decoding="async">
       <p class="eyebrow">Creator program · Step 1 of 3</p>
       <h1>Pick your favorite designs.</h1>
       <p class="lede">Tap the designs you'd want for your content, up to 4. Next we'll ask your size, then three quick questions.</p>
@@ -173,7 +182,10 @@
     </div>
     <div class="wrap footer-inner">
       <span>© <span id="year">2026</span> Minimaru Clothing</span>
-      <a class="ig" id="ig-link-footer" href="https://www.instagram.com/minimaruclothing/" target="_blank" rel="noopener" aria-label="Minimaru on Instagram" title="@minimaruclothing"><svg class="ig-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+      <span class="footer-links">
+        <a href="https://www.etsy.com/shop/minimalanimeclothes" target="_blank" rel="noopener">Etsy</a>
+        <a class="ig" id="ig-link-footer" href="https://www.instagram.com/minimaruclothing/" target="_blank" rel="noopener" aria-label="Minimaru on Instagram" title="@minimaruclothing"><svg class="ig-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+      </span>
     </div>
   </footer>
 
@@ -187,5 +199,6 @@
   <script src="config.js"></script>
   <script src="products.js"></script>
   <script src="app.js"></script>
+  <script src="nav.js"></script>
 </body>
 </html>

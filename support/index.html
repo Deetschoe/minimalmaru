@@ -8,29 +8,43 @@
   <meta property="og:title" content="Minimaru — Support">
   <meta property="og:description" content="Order help, size swaps within 14 days of delivery, and returns.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.minimaru.shop/support">
+  <meta property="og:image" content="https://www.minimaru.shop/assets/shop/ramen-hoodie-2.webp">
+  <link rel="canonical" href="https://www.minimaru.shop/support">
   <meta name="color-scheme" content="only light">
   <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="apple-touch-icon" href="../assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Wordmark font: loaded without holding up the first paint. -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru.shop&amp;display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru.shop&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap"></noscript>
   <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
 
-  <div class="announce">Support · We reply within 1–2 business days</div>
+  <div class="announce">Support · We usually reply within 48 hours</div>
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="../" aria-label="Minimaru home">
+      <a class="brand" href="../" aria-label="Minimaru Clothing home">
         <img src="../assets/logo-sm.webp" alt="" width="36" height="36">
-        <span class="brand-name">Minimaru.shop</span>
+        <span class="brand-name">Minimaru<span class="brand-sub"> Clothing</span></span>
       </a>
       <nav class="header-nav" aria-label="Main">
-        <a href="../">Shop</a>
-        <a href="../creators.html">Creator<span class="nav-long"> Program</span></a>
+        <a href="../#shop">Shop</a>
+        <details class="nav-menu">
+          <summary>Collections</summary>
+          <div class="nav-menu-list">
+            <a href="../#c=one-piece">One Piece</a>
+            <a href="../#c=jojos-bizarre-adventure">JoJo's Bizarre Adventure</a>
+            <a href="../#c=demon-slayer">Demon Slayer</a>
+            <a href="../#c=japan">Japan</a>
+            <a href="../#c=pineabur">Pineabur</a>
+            <a href="../#slaps">Sticker Slaps</a>
+          </div>
+        </details>
+        <a class="nav-icon" href="../#search" aria-label="Search the shop"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
       </nav>
     </div>
   </header>
@@ -77,7 +91,7 @@
         <div class="policy">
           <div class="policy-item">
             <h3>Doesn't fit?</h3>
-            <p>Tell us within 14 days of delivery and we'll happily swap it for the size you need.</p>
+            <p>Tell us within 14 days of delivery and we'll swap it for the size you need. If that size is sold out, we'll offer another option or a refund.</p>
           </div>
           <div class="policy-item">
             <h3>Changed your mind?</h3>
@@ -89,30 +103,66 @@
           </div>
         </div>
         <ul class="policy-notes muted">
-          <li>Swaps and returns need to be unworn and unwashed.</li>
-          <li>Message us before sending anything back, so we can give you the return address.</li>
+          <li>We're usually pretty flexible, especially if the item has only been worn a few times.</li>
+          <li>Message us first so we can send you the return address.</li>
           <li>Return postage is yours to cover unless the mistake was ours.</li>
-          <li>If the size you need is sold out, we'll offer another option or a refund.</li>
         </ul>
-        <a class="btn" href="mailto:minimaruclothing@gmail.com?subject=Size%20swap%20or%20return&amp;body=Order%20number%3A%20%0A%0ASwap%20or%20return%3A%20%0A%0ASize%20you%20need%20(for%20a%20swap)%3A%20%0A">Start a swap or return</a>
+        <!-- With scripts off this is a plain email link. With scripts on it opens the short form below. -->
+        <a class="btn" id="rma-open" href="mailto:minimaruclothing@gmail.com?subject=Size%20swap%20or%20return&amp;body=Order%20number%3A%20%0A%0ASwap%20or%20return%3A%20%0A%0ASize%20you%20need%20(for%20a%20swap)%3A%20%0A">Start a swap or return</a>
+        <form class="rma" id="rma-form" novalidate hidden>
+          <div class="rma-row">
+            <div class="field">
+              <label for="rma-email">Your email</label>
+              <input type="email" id="rma-email" name="email" autocomplete="email" inputmode="email" maxlength="120" required>
+            </div>
+            <div class="field">
+              <label for="rma-order">Order number</label>
+              <input type="text" id="rma-order" name="order" autocomplete="off" maxlength="40" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="rma-need">What do you need?</label>
+            <select class="select" id="rma-need" name="need">
+              <option>Size swap</option>
+              <option>Return</option>
+              <option>Arrived damaged or wrong</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rma-details">Details</label>
+            <textarea id="rma-details" name="details" maxlength="800" placeholder="The size you need, or what's wrong"></textarea>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="rma-website">Leave this empty</label>
+            <input type="text" id="rma-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <button type="submit" class="btn btn-primary rma-send">Send request</button>
+        </form>
+        <p class="crew-msg" id="rma-msg" role="status"></p>
       </div>
     </section>
 
     <section class="wrap section signoff">
-      <h2>Minimaru Clothing.</h2>
-      <p class="lede">Minimal anime streetwear apparel.</p>
-      <a class="btn btn-primary" id="ig-link" href="https://www.instagram.com/minimaruclothing/" target="_blank" rel="noopener">Follow us on Instagram</a>
+      <!-- Real product photos of ours. Never swap in an AI-made picture here. -->
+      <div class="signoff-pics" aria-hidden="true">
+        <img src="../assets/shop/sm/ramen-hoodie-2.webp" alt="" width="600" height="800" loading="lazy" decoding="async">
+        <img src="../assets/shop/sm/sp-varsity-jacket-1.webp" alt="" width="600" height="800" loading="lazy" decoding="async">
+        <img src="../assets/shop/sm/taiyaki-hoodie-1.webp" alt="" width="600" height="800" loading="lazy" decoding="async">
+      </div>
+      <h2>Have you followed us on Instagram?</h2>
+      <p class="lede">Stay up to date with our latest designs.</p>
+      <a class="btn btn-primary" id="ig-link" href="https://www.instagram.com/minimaruclothing/" target="_blank" rel="noopener">Follow @minimaruclothing</a>
     </section>
 
   </main>
 
   <footer class="site-footer has-art">
-    <!-- The footer art: Branding/Header.jpg, made twice as big. It fades in from the page colour. -->
+    <!-- The footer art. It fades in from the page colour. -->
     <div class="footer-art" aria-hidden="true">
       <img src="../assets/brand/footer-art.webp" alt="" width="1470" height="490" loading="lazy" decoding="async">
     </div>
     <div class="wrap footer-tag">
-      <img src="../assets/brand/mini-maru-tag.svg" alt="Mini Maru" width="300" height="80" loading="lazy" decoding="async">
+      <img src="../assets/brand/mini-maru-tag.svg" alt="Minimaru" width="300" height="80" loading="lazy" decoding="async">
     </div>
     <div class="wrap footer-inner">
       <span>© <span id="year">2026</span> Minimaru Clothing</span>
@@ -124,14 +174,63 @@
   </footer>
 
   <script src="../config.js"></script>
+  <script src="../nav.js"></script>
   <script>
-    // Instagram links follow config.js; the year keeps itself current.
     (function () {
       var c = window.MINIMARU_CONFIG || {};
-      if (c.INSTAGRAM_URL) ["ig-link", "ig-link-footer"].forEach(function (id) {
-        var a = document.getElementById(id); if (a) a.href = c.INSTAGRAM_URL;
+      var $ = function (id) { return document.getElementById(id); };
+
+      // Instagram links follow config.js; the year keeps itself current.
+      if (c.INSTAGRAM_URL) ["ig-link", "ig-link-footer"].forEach(function (id) { if ($(id)) $(id).href = c.INSTAGRAM_URL; });
+      $("year").textContent = String(new Date().getFullYear());
+
+      // Swap or return: a short form. It lands in the "Requests" tab of the Google Sheet.
+      // If the sheet is not connected (or the send fails) it opens an email with the same details instead,
+      // so nobody is left stuck.
+      var MAIL = "minimaruclothing@gmail.com";
+      var open = $("rma-open"), form = $("rma-form"), msg = $("rma-msg");
+      if (!open || !form) return;
+      var send = form.querySelector("button[type=submit]"), busy = false;
+      function say(text, bad) { msg.textContent = text; msg.classList.toggle("is-bad", !!bad); }
+
+      open.addEventListener("click", function (e) {
+        e.preventDefault();
+        open.hidden = true; form.hidden = false;
+        form.elements.email.focus();
       });
-      document.getElementById("year").textContent = String(new Date().getFullYear());
+
+      function viaEmail(d, note) {
+        var body = "Order number: " + d.order + "\nWhat I need: " + d.need + "\nDetails: " + d.details + "\nReply to: " + d.email + "\n";
+        say(note + " If nothing opens, email us at " + MAIL + ".");
+        location.href = "mailto:" + MAIL + "?subject=" + encodeURIComponent(d.need + ", order " + d.order) + "&body=" + encodeURIComponent(body);
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (busy) return;
+        var f = form.elements;
+        var d = { type: "return", email: f.email.value.trim(), order: f.order.value.trim(), need: f.need.value, details: f.details.value.trim(), website: f.website.value };
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) { say("Check that email address.", true); f.email.focus(); return; }
+        if (!d.order) { say("Add your order number. It's in your Etsy order email.", true); f.order.focus(); return; }
+        if (!c.SHEET_ENDPOINT) { viaEmail(d, "Opening an email with your details filled in."); return; }
+
+        busy = true; send.disabled = true; send.textContent = "Sending";
+        say("");
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+        fetch(c.SHEET_ENDPOINT, {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(d), signal: ctl ? ctl.signal : undefined
+        }).then(function (r) { return r.json(); }).then(function (res) {
+          if (!res || !res.ok) throw new Error("not saved");
+          form.hidden = true;
+          say("Got it. We'll get back to you at " + d.email + ", usually within 48 hours on business days.");
+        }).catch(function () {
+          viaEmail(d, "That didn't send, so we're opening an email with your details instead.");
+        }).then(function () {
+          clearTimeout(timer); busy = false; send.disabled = false; send.textContent = "Send request";
+        });
+      });
     })();
   </script>
 </body>

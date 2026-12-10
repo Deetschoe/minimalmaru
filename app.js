@@ -182,7 +182,11 @@
           var input = el("input", {
             type: "radio", name: "size-" + p.id, value: s, disabled: out,
             "aria-label": out ? s + ", out of this size" : s,
-            onchange: function () { pick.size = s; setError($("#sizes-error"), ""); renderRows(); renderCounts(); }
+            onchange: function () {
+              pick.size = s; setError($("#sizes-error"), "");
+              var row = this.closest(".size-row"); if (row) row.classList.remove("is-missing");
+              renderRows(); renderCounts();
+            }
           });
           if (!out && pick.size === s) input.checked = true;
           chips.appendChild(el("label", { class: "size-chip", title: out ? "Out of this size" : null }, [input, el("span", { text: s })]));
@@ -203,8 +207,14 @@
     var missing = picks.filter(function (k) { return !k.size; })[0];
     if (missing) {
       setError($("#sizes-error"), "Choose a size for " + BY_ID[missing.id].name + ".");
-      var first = $('.size-row[data-id="' + missing.id + '"] input:not(:disabled)');
-      if (first) first.focus();
+      var row = $('.size-row[data-id="' + missing.id + '"]');
+      [].forEach.call(document.querySelectorAll(".size-row.is-missing"), function (r) { r.classList.remove("is-missing"); });
+      if (row) {
+        row.classList.add("is-missing");
+        var first = row.querySelector("input:not(:disabled)");
+        if (first) first.focus({ preventScroll: true });
+        row.scrollIntoView({ block: "center" });
+      }
       return;
     }
     location.hash = "apply";
@@ -291,9 +301,11 @@
     var v = (raw || "").trim();
     if (!v) return "";
     if (v.charAt(0) === "@") return ""; // a bare handle is not a link
+    if (/\s/.test(v)) return "";       // a sentence is not a link
     if (!/^https?:\/\//i.test(v)) v = "https://" + v;
     try {
       var u = new URL(v);
+      if (u.username || u.password) return ""; // an email address is not a link
       if (u.hostname.indexOf(".") === -1) return "";
       return u.href;
     } catch (e) { return ""; }
@@ -385,6 +397,9 @@
 
   function showSuccess(data) {
     $("#apply-form").hidden = true;
+    // Nothing left to go back to: hide the back button and the "Step 3" heading.
+    $("#change-picks").hidden = true;
+    var head = document.querySelector("#apply .section-head"); if (head) head.hidden = true;
     $("#success-name").textContent = data.name.split(" ")[0];
     $("#success-email").textContent = data.email;
     var list = $("#success-picks");

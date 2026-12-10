@@ -21,8 +21,13 @@ if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
   echo "Heads up: there are changes here that are not committed yet. The sync will add its own on top."
 fi
 
+case "${1:-}" in
+  ""|--check) ;;
+  *) echo "Unknown option: $1  (use no option, or --check to look without changing anything)" >&2; exit 1 ;;
+esac
+
 PROMPT="$(cat tools/sync-etsy-prompt.md)"
-if [ "$1" = "--check" ]; then
+if [ "${1:-}" = "--check" ]; then
   PROMPT="$PROMPT
 
 MODE: CHECK ONLY. Do not edit any file. Report the differences as a table and stop."

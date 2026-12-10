@@ -1,10 +1,12 @@
-/* Home page: featured photos, collection grid, product pop-up. Data lives in catalog.js. */
+/* Home page: featured photos, collection grid with search, sticker picker, email sign-up, product pop-up.
+   Data lives in catalog.js. */
 (function () {
   "use strict";
 
   var CONFIG = window.MINIMARU_CONFIG || {};
   var ITEMS = (window.MINIMARU_SHOP || []).filter(function (p) { return !p.hidden; });
   var FEATURED = window.MINIMARU_FEATURED || [];
+  var LAST = window.MINIMARU_LAST || [];
   var LOW_STOCK = 25;
   var BY_ID = {};
   ITEMS.forEach(function (p) { BY_ID[p.id] = p; });
@@ -92,7 +94,7 @@
       chosen = it;
       look(it);
       buy.href = p.etsy + "?variation0=" + encodeURIComponent(it.variation);
-      buy.textContent = it.soldOut ? "Sold out · View on Etsy" : "Buy on Etsy";
+      buy.textContent = it.soldOut ? "Sold out on Etsy" : "Buy on our Etsy";
       buy.setAttribute("aria-label", (it.soldOut ? "View " : "Buy ") + it.name + " sticker on Etsy");
       buttons.forEach(function (b, i) {
         var on = items[i] === it;
@@ -121,37 +123,34 @@
     });
     var price = priceNode(p); price.id = "slap-price";
     $("#slap-price").replaceWith(price);
-    $("#slap-count").textContent = items.length + " designs";
+    $("#slap-count").textContent = items.length + " designs.";
+    var deal = $("#slap-deal");
+    if (deal && window.MINIMARU_SLAPS.deal) { deal.textContent = window.MINIMARU_SLAPS.deal; deal.hidden = false; }
     choose(items.filter(function (it) { return !it.soldOut; })[0] || items[0]);
     box.hidden = false;
   }
 
-  // ---------- join the crew (email sign-up) ----------
-  // Sends { type: "signup", email } to CONFIG.SHEET_ENDPOINT (google-apps-script/Code.gs).
-  function initCrew() {
-    var open = $("#crew-open"), form = $("#crew-form"), email = $("#crew-email"), msg = $("#crew-msg"), send = $("#crew-send");
-    if (!open || !form) return;
-    var KEY = "minimaru-crew";
-    var busy = false;
-    // The line about the drop goes away once the drop time has passed.
+  // ---------- email sign-up: the pop-up and the section near the bottom ----------
+  // Both forms send { type: "signup", email } to CONFIG.SHEET_ENDPOINT (google-apps-script/Code.gs).
+  var CREW_KEY = "minimaru-crew";     // set once this browser has signed up
+  var POPUP_KEY = "minimaru-popup";   // set once the pop-up has been closed
+  var crewJoined = [];
+  function stored(key) { try { return localStorage.getItem(key); } catch (ignore) { return null; } }
+  function store(key) { try { localStorage.setItem(key, "1"); } catch (ignore) {} }
+  function dropAhead() {
     var at = CONFIG.DROP_AT ? new Date(CONFIG.DROP_AT).getTime() : NaN;
-    if (isNaN(at) || at <= Date.now()) { var d = $("#crew-drop"); if (d) d.hidden = true; }
+    return !isNaN(at) && at > Date.now();
+  }
+  function crewForm(form) {
+    if (!form) return;
+    var email = form.elements.email, send = form.querySelector("button[type=submit]");
+    var msg = document.getElementById(form.getAttribute("data-msg"));
+    var label = send.textContent;
+    var busy = false;
+    function say(text, bad) { msg.textContent = text; msg.classList.toggle("is-bad", !!bad); }
+    crewJoined.push(function () { form.hidden = true; say("You're in. Keep an eye on your inbox."); });
+    function joined() { crewJoined.forEach(function (fn) { fn(); }); }
 
-    function say(text, bad) {
-      msg.textContent = text; msg.hidden = !text;
-      msg.classList.toggle("is-bad", !!bad);
-    }
-    function joined() {
-      open.hidden = true; form.hidden = true;
-      say("You're in. Keep an eye on your inbox.");
-    }
-    try { if (localStorage.getItem(KEY)) joined(); } catch (ignore) {}
-
-    open.addEventListener("click", function () {
-      open.hidden = true; form.hidden = false;
-      open.setAttribute("aria-expanded", "true");
-      email.focus();
-    });
     email.addEventListener("input", function () { email.removeAttribute("aria-invalid"); say(""); });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -166,10 +165,14 @@
       // Spam trap: real people never see or fill this field.
       if (form.elements.website.value) { joined(); return; }
       if (!CONFIG.SHEET_ENDPOINT) {
-        say("Sign-ups aren't switched on yet. Follow us on Instagram for now.", true);
+        say("Sign-ups open soon. ", true);
+        var ig = document.createElement("a");
+        ig.href = CONFIG.INSTAGRAM_URL || "https://www.instagram.com/minimaruclothing/";
+        ig.target = "_blank"; ig.rel = "noopener"; ig.textContent = "Follow us on Instagram";
+        msg.appendChild(ig); msg.appendChild(document.createTextNode(" for now."));
         return;
       }
-      busy = true; send.disabled = true; send.textContent = "Joining";
+      busy = true; send.disabled = true; send.textContent = "Sending";
       say("");
       var ctl = window.AbortController ? new AbortController() : null;
       var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
@@ -181,14 +184,55 @@
         signal: ctl ? ctl.signal : undefined
       }).then(function (r) { return r.json(); }).then(function (out) {
         if (!out || !out.ok) throw new Error("not saved");
-        try { localStorage.setItem(KEY, "1"); } catch (ignore) {}
+        store(CREW_KEY);
         joined();
       }).catch(function () {
         say("That didn't go through. Please try again.", true);
       }).then(function () {
         clearTimeout(timer);
-        busy = false; send.disabled = false; send.textContent = "Join";
+        busy = false; send.disabled = false; send.textContent = label;
       });
+    });
+  }
+  function initCrew() {
+    crewForm($("#crew-form"));
+    crewForm($("#pop-form"));
+    if (stored(CREW_KEY)) crewJoined.forEach(function (fn) { fn(); });
+    // Once the drop time has passed, the bottom section stops promising a code for it.
+    if (!dropAhead()) {
+      var t = $("#crew-title"), c = $("#crew-copy"), eb = $("#crew-eyebrow");
+      if (t) t.textContent = "Join the crew.";
+      if (c) c.textContent = "First look at new pieces and early word on drops.";
+      if (eb) eb.hidden = true;
+    }
+  }
+
+  // The pop-up: opens once, about 2.5 seconds after the product grid scrolls into view.
+  // Closing it (or signing up) is remembered in this browser, so it does not ask again.
+  function initPopup() {
+    var pop = $("#pop"), grid = $("#shop-grid");
+    if (!pop || !pop.showModal || !grid || !window.IntersectionObserver) return;
+    if (!dropAhead() || stored(POPUP_KEY) || stored(CREW_KEY)) return;
+    var tries = 0;
+    function show() {
+      if (stored(POPUP_KEY) || stored(CREW_KEY)) return;
+      var a = document.activeElement;
+      var typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+      // Never on top of a product someone is reading, or while they are typing.
+      if (dlg.open || typing || document.hidden) { if (++tries < 10) setTimeout(show, 3000); return; }
+      var im = pop.querySelector("img[data-src]");
+      if (im) { im.src = im.getAttribute("data-src"); im.removeAttribute("data-src"); }
+      pop.showModal();
+    }
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect();
+      setTimeout(show, 2500);
+    }, { rootMargin: "0px 0px -25% 0px" });
+    io.observe(grid);
+    pop.addEventListener("close", function () { store(POPUP_KEY); });
+    pop.addEventListener("click", function (e) {
+      if (e.target === pop || e.target.closest("[data-close]")) pop.close();
     });
   }
 
@@ -196,12 +240,18 @@
   var SERIES = window.MINIMARU_SERIES || [];
   var activeSeries = "All";
   var activeType = "All";
+  var query = "";   // what is typed in the search box, lower case
+  // A product's `series` is one name or a list of names.
+  function seriesOf(p) { return [].concat(p.series || []); }
+  function slug(name) { return name.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function seriesList() {
     var seen = ["All"];
     SERIES.forEach(function (name) {
-      if (ITEMS.some(function (p) { return p.series === name; })) seen.push(name);
+      if (ITEMS.some(function (p) { return seriesOf(p).indexOf(name) !== -1; })) seen.push(name);
     });
-    ITEMS.forEach(function (p) { if (p.series && seen.indexOf(p.series) === -1) seen.push(p.series); });
+    ITEMS.forEach(function (p) {
+      seriesOf(p).forEach(function (name) { if (seen.indexOf(name) === -1) seen.push(name); });
+    });
     return seen;
   }
   function typeList() {
@@ -210,11 +260,37 @@
     if (ITEMS.some(function (p) { return p.was; })) seen.push("On sale");
     return seen;
   }
+  // Search looks at the name, type and collection, plus the sticker design names for the sticker slap.
+  function plain(text) { return String(text).toLowerCase().replace(/['’]/g, "").replace(/\s+/g, " ").trim(); }
+  function searchText(p) {
+    if (!p._search) {
+      var words = [p.name, p.category].concat(seriesOf(p));
+      if (seriesOf(p).indexOf("JoJo's Bizarre Adventure") !== -1) words.push("JJBA");
+      if (SLAPS && SLAPS.product === p) SLAPS.items.forEach(function (it) { words.push(it.name); });
+      p._search = plain(words.join(" "));
+    }
+    return p._search;
+  }
   function matches(p) {
-    if (activeSeries !== "All" && p.series !== activeSeries) return false;
+    if (query) return query.split(" ").every(function (w) { return searchText(p).indexOf(w) !== -1; });
+    if (activeSeries !== "All" && seriesOf(p).indexOf(activeSeries) === -1) return false;
     if (activeType === "All") return true;
     if (activeType === "On sale") return !!p.was;
     return p.category === activeType;
+  }
+  // MINIMARU_LAST collections go to the end of the list, unless the product says top: true.
+  function goesLast(p) {
+    return !p.top && seriesOf(p).some(function (name) { return LAST.indexOf(name) !== -1; });
+  }
+  function resetType() {
+    activeType = "All";
+    var sel = $("#shop-type"); if (sel) { sel.value = "All"; fitSelect(sel); }
+  }
+  function setSeries(name) {
+    activeSeries = name;
+    query = "";
+    var box = $("#shop-search"); if (box) box.value = "";
+    renderFilters(); renderGrid();
   }
   function renderFilters() {
     var box = $("#shop-filters");
@@ -223,9 +299,34 @@
       var b = el("button", "chip" + (c === activeSeries ? " is-active" : ""), c);
       b.type = "button";
       b.setAttribute("aria-pressed", c === activeSeries ? "true" : "false");
-      b.addEventListener("click", function () { activeSeries = c; renderFilters(); renderGrid(); });
+      b.addEventListener("click", function () {
+        setSeries(c);
+        // the chips were rebuilt: put keyboard focus back on the one just chosen
+        var now = box.querySelector(".chip.is-active"); if (now) now.focus({ preventScroll: true });
+      });
       box.appendChild(b);
     });
+  }
+  function initSearch() {
+    var box = $("#shop-search");
+    if (!box) return;
+    box.addEventListener("input", function () {
+      query = plain(box.value);
+      // A search looks through everything, whatever filter was on.
+      if (query) { activeSeries = "All"; resetType(); renderFilters(); }
+      renderGrid();
+    });
+    // "Search" on a phone keyboard puts the keyboard away so the results show.
+    box.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); box.blur(); } });
+    var icon = $("#nav-search");
+    if (icon) icon.addEventListener("click", function (e) { e.preventDefault(); focusSearch(); });
+  }
+  function focusSearch() {
+    var box = $("#shop-search");
+    if (!box) return;
+    if (dlg.open) dlg.close();
+    $("#shop").scrollIntoView();
+    box.focus({ preventScroll: true });
   }
   // A menu is normally as wide as its longest option; keep it only as wide as the chosen one.
   function fitSelect(sel) {
@@ -253,6 +354,7 @@
     var grid = $("#shop-grid");
     grid.textContent = "";
     var shown = ITEMS.filter(matches);
+    shown = shown.filter(function (p) { return !goesLast(p); }).concat(shown.filter(goesLast));
     shown.forEach(function (p, i) {
       var a = el("a", "card shop-card" + (p.stock <= 0 ? " is-gone" : ""));
       // The sticker card jumps to its own picker section instead of the pop-up.
@@ -284,13 +386,13 @@
       grid.appendChild(a);
     });
     if (!shown.length) {
-      var empty = el("p", "grid-empty muted", "Nothing here right now. ");
+      var typed = ($("#shop-search") || {}).value || "";
+      var empty = el("p", "grid-empty muted", query ? "No match for \u201C" + typed.trim() + "\u201D. " : "Nothing here right now. ");
       var reset = el("button", "back-link", "Show everything");
       reset.type = "button";
       reset.addEventListener("click", function () {
-        activeSeries = "All"; activeType = "All";
-        var sel = $("#shop-type"); if (sel) { sel.value = "All"; fitSelect(sel); }
-        renderFilters(); renderGrid();
+        resetType();
+        setSeries("All");
       });
       empty.appendChild(reset);
       grid.appendChild(empty);
@@ -318,7 +420,7 @@
     st.className = "stock" + (p.stock <= 0 ? " is-out" : p.stock <= LOW_STOCK ? " is-low" : "");
     var buy = $("#pd-buy");
     buy.href = p.etsy;
-    buy.textContent = p.stock <= 0 ? "View on Etsy" : "Buy on Etsy";
+    buy.textContent = p.stock <= 0 ? "View on our Etsy" : "Buy on our Etsy";
     var thumbs = $("#pd-thumbs");
     thumbs.textContent = "";
     for (var i = 1; i <= p.images && p.images > 1; i++) {
@@ -343,13 +445,31 @@
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
   }
+  // A product opened by a tap here added one step to the browser history; closing it steps back,
+  // so the Back button never lands on a "nothing happens" entry. A product opened straight from a link just drops the #.
+  var openedHere = false;
   function clearHash() {
-    if (/^#p=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+    if (!/^#p=/.test(location.hash)) return;
+    if (openedHere) { openedHere = false; history.back(); }
+    else dropHash();
   }
+  function dropHash() { history.replaceState(null, "", location.pathname + location.search); }
   function route() {
     // Old links to the application form used to point at this page.
     if (location.hash === "#apply" || location.hash === "#designs") {
       location.replace("creators.html" + location.hash);
+      return;
+    }
+    // Header menu: #c=one-piece shows that collection. #search (the icon, from other pages) opens the search box.
+    var c = location.hash.match(/^#c=([\w-]+)$/);
+    if (c || location.hash === "#search") {
+      if (dlg.open) dlg.close();
+      dropHash();
+      if (c) {
+        resetType();
+        setSeries(seriesList().filter(function (name) { return slug(name) === c[1]; })[0] || "All");
+        $("#shop").scrollIntoView();
+      } else focusSearch();
       return;
     }
     var m = location.hash.match(/^#p=([\w-]+)$/);
@@ -359,7 +479,10 @@
   $("#pd-close").addEventListener("click", function () { dlg.close(); });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener("close", clearHash);
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", function () {
+    if (/^#p=/.test(location.hash)) openedHere = true;
+    route();
+  });
 
   // ---------- init ----------
   if (CONFIG.INSTAGRAM_URL) {
@@ -395,6 +518,8 @@
   renderTypes();
   renderGrid();
   renderSlaps();
+  initSearch();
   initCrew();
+  initPopup();
   route();
 })();

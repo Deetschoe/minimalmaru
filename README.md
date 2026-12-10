@@ -1,6 +1,6 @@
 # Minimaru Clothing website
 
-<https://www.minimaru.shop>. The home page previews the Etsy collection and takes "Join the crew" email sign-ups. The creator program page lets creators tap up to 4 designs, choose a size for each, answer a few questions and share a link to their work. Sign-ups and applications land in one Google Sheet, one row per email.
+<https://www.minimaru.shop>. The home page previews the Etsy collection and takes email sign-ups for the drop discount. The creator program page lets creators tap up to 4 designs, choose a size for each, answer a few questions and share a link to their work. The support page takes swap and return requests. All three land in one Google Sheet with two tabs: **Emails** (sign-ups) and **Requests** (applications, swaps and returns).
 
 Plain HTML, CSS and JavaScript. No build step, nothing to install.
 
@@ -12,9 +12,10 @@ Plain HTML, CSS and JavaScript. No build step, nothing to install.
 | `products.js` | The designs, their sizes, and which sizes are sold out |
 | `catalog.js`, `shop.js` | The home page products, the sticker designs, and how they are drawn |
 | `config.js` | The Google Sheet connection, the pick limits, the drop date |
-| `styles.css`, `app.js` | Look and behaviour |
+| `styles.css`, `app.js`, `nav.js` | Look and behaviour (`nav.js` is the "Collections" menu in the header) |
+| `404.html`, `robots.txt`, `sitemap.xml` | The "page not found" page and two small files search engines read |
 | `assets/` | Logo and product photos |
-| `google-apps-script/Code.gs` | The script that writes sign-ups and applications into your sheet |
+| `google-apps-script/Code.gs` | The script that writes sign-ups, applications and swap/return requests into your sheet |
 | `tools/sync-etsy.sh` | Checks Etsy and updates prices and stock here (section 2) |
 | `tools/make-thumbs.sh` | Makes the small photo copies phones load |
 
@@ -22,13 +23,20 @@ Plain HTML, CSS and JavaScript. No build step, nothing to install.
 
 ## 1. Connect the Google Sheet (about 5 minutes, one time)
 
-Until this is done the "Join the crew" button and the creator form both say they aren't switched on yet and send nothing.
+Until this is done the sign-up forms say "Sign-ups open soon", the creator form says it isn't switched on yet, and the swap/return form opens an email instead. Nothing is saved.
 
-The sheet is one list of people, one row per email, in a tab called **Crew**. A home page sign-up fills Email, First seen and Crew signup. A creator application fills the rest of the columns on that same person's row (Applied, Status, Name, Based in, the answers, Link, Pick 1 to 4 with sizes). Someone who only applied has an empty **Crew signup** cell: they did not ask for emails, so leave them off the mailing list.
+One Google Sheet, two tabs. The script makes both tabs by itself.
+
+| Tab | What lands there | Columns |
+| --- | --- | --- |
+| **Emails** | Home page sign-ups (the pop-up and the "Get 15% off" block). One row per email; signing up twice does not add a second row. This is the list that gets the drop code. | Email, Signed up |
+| **Requests** | Creator applications and swap/return requests. Every request is a new row. | Received, Type, Status, Email, Name, Order number, What they need, Details, Based in, the two answers, Link, Pick 1 to 4 with sizes, Notes |
+
+Someone who only applied or asked for a swap is never added to **Emails**: they did not ask for marketing emails.
 
 1. Open the Google Sheet you want to use (a new blank one is fine).
 2. **Extensions → Apps Script**. Delete whatever is in the editor and paste in all of `google-apps-script/Code.gs`. Save.
-3. In the toolbar, choose the `testWrite` function and press **Run**. Google asks you to authorize the script; approve it. A tab called **Crew** appears with a header row and ONE row for `test@example.com` that has both a sign-up date and an application. One row, not two, means it works. Delete the test row.
+3. In the toolbar, choose the `testWrite` function and press **Run**. Google asks you to authorize the script; approve it. Two tabs appear: **Emails** with one row for `test@example.com`, and **Requests** with two rows (a creator application and a size swap). That means it works. Delete the three test rows.
 4. **Deploy → New deployment → Web app**.
    - Execute as: **Me**
    - Who has access: **Anyone**
@@ -37,14 +45,15 @@ The sheet is one list of people, one row per email, in a tab called **Crew**. A 
    ```js
    SHEET_ENDPOINT: "https://script.google.com/macros/s/XXXX/exec",
    ```
-7. Commit and push. On the live site, sign up with your own email on the home page, then send a test application with the same email, and check that both land on one row.
+7. Commit and push. Then, in a **private window** on the live site, send one of each and check the sheet: an email sign-up (lands in Emails), a creator application and a swap request from `/support` (both land in Requests).
 
 Good to know:
 
+- Use a private window for testing: after a sign-up, or after closing the pop-up, that browser remembers it and stops showing the pop-up and the form.
 - If you edit `Code.gs` later (or paste in a newer copy), use **Deploy → Manage deployments → Edit → Version: New version** so the URL stays the same. Until you do that, the old code keeps running.
-- An older sheet with an **Applications** tab is left alone; new rows go to **Crew**.
-- To get an email for each application, set `NOTIFY_EMAIL` at the top of `Code.gs`.
-- The sheet has a **Status** column (starts as `New`) and a **Notes** column for your own tracking.
+- Older tabs in the sheet (**Crew**, **Applications**) are left alone; new rows go to **Emails** and **Requests**.
+- To get an email for each application and swap/return request, set `NOTIFY_EMAIL` at the top of `Code.gs`. Sign-ups never send one.
+- **Requests** has a **Status** column (starts as `New`) and a **Notes** column for your own tracking. Filter the **Type** column to see only applications or only swaps and returns.
 - The web app URL is visible to anyone who views the site's source. It can only add rows, never read them. The script caps answer lengths and ignores the hidden spam-trap field, but a determined person could still post junk rows, so skim before you act on one.
 
 ## 2. Keep stock up to date
@@ -56,7 +65,7 @@ sh tools/sync-etsy.sh            # look at Etsy, update the files, show the chan
 sh tools/sync-etsy.sh --check    # look only, change nothing
 ```
 
-It opens Claude Code with Chrome control (needs the `claude` command and the Claude in Chrome extension, with Chrome open). Claude reads every listing, updates prices, sale prices and stock in `catalog.js`, sold-out sizes in `products.js`, and sold-out sticker designs, then shows the changes and asks before it commits and pushes. It only reads Etsy and never changes anything there. If Etsy shows a sign-in or bot check, it stops and tells you. The instructions it follows are in `tools/sync-etsy-prompt.md`.
+It opens Claude Code with Chrome control (needs the `claude` command and the Claude in Chrome extension, with Chrome open). Claude reads every listing, updates prices, sale prices and stock in `catalog.js`, sold-out sizes in `products.js`, sold-out sticker designs and the sticker deal line, then shows the changes and asks before it commits and pushes. It only reads Etsy and never changes anything there. If Etsy shows a sign-in or bot check, it stops and tells you. The instructions it follows are in `tools/sync-etsy-prompt.md`.
 
 **By hand, creator page:** everything is in `products.js`. No stock numbers are published there, only which sizes are out.
 
@@ -79,6 +88,7 @@ Then open <http://localhost:8000>.
 
 The site lives at **<https://www.minimaru.shop>**, hosted on Vercel. Vercel watches the `main` branch of the GitHub repo: every push goes live within a minute or so. The domain is registered at Namecheap and pointed at Vercel.
 
+- `vercel.json` also forwards an address with a slash on the end (`/creators/`) to the one without.
 - `vercel.json` tells browsers to keep photos for a day, so repeat visits load quickly. If you replace a photo and want everyone to see it right away, give the file a new name.
 - GitHub Pages is not used. If a second copy of the site ever shows up at another address, check the repo's **Settings → Pages** and unpublish it there.
 
@@ -96,19 +106,23 @@ It needs `cwebp` (`brew install webp`) and only redoes photos that changed.
 
 ## Home page shop preview
 
-`index.html` is the storefront preview. It shows the current Etsy collection with prices and stock, and every "Buy on Etsy" button opens that product's Etsy listing. Nothing is sold or paid for on this site: buyers choose a size and pay on Etsy. The one picker is for the sticker slaps (below).
+`index.html` is the storefront preview. It shows the current Etsy collection with prices and stock, and every "Buy on our Etsy" button opens that product's Etsy listing. Nothing is sold or paid for on this site: buyers choose a size and pay on Etsy. The one picker is for the sticker slaps (below).
 
 - `catalog.js`: the 25 products (name, price, sale price, stock, description, Etsy link) and the photos featured at the top of the page. Update instructions are at the top of the file. Prices and stock were copied from the Etsy shop on Dec 9, 2026 and do not update themselves.
-- `shop.js`: draws the grid, filters and product pop-up.
-- **Series filter:** each product in `catalog.js` has a `series` line (`Pineabur`, `One Piece`, `JoJo's Bizarre Adventure` or `Misc`). The buttons above the grid come from the `MINIMARU_SERIES` list at the bottom of that file; a series with no products is left out. The menu next to the heading filters by product type.
+- `shop.js`: draws the grid, filters, search, product pop-up, sign-up forms and the sign-up pop-up.
+- **Collections:** each product in `catalog.js` has a `series` line (`One Piece`, `JoJo's Bizarre Adventure`, `Demon Slayer`, `Japan` or `Pineabur`); the sticker slap listing is in three of them. The buttons above the grid come from the `MINIMARU_SERIES` list at the bottom of that file; a collection with no products is left out. The same five names are written out in the header "Collections" menu of `index.html`, `creators.html` and `support/index.html`, so a new collection needs a line in each. A link like `/#c=demon-slayer` opens the home page on that collection.
+- **Order:** Pineabur products always come last (`MINIMARU_LAST`), except the green hoodie, which has `top: true` and stays where it is written. None are in the featured strip at the top.
+- **Search:** the box next to the heading (and the magnifier in the header) searches product names, collections, types and sticker design names. The menu beside it filters by product type.
 - `assets/shop/`: product photos, taken from the shop's own Etsy listings.
 - `assets/drop/`: the two blurred teaser pictures in the dark drop block ("JJBA + OP drop.") (`teaser-left.webp`, `teaser-right.webp`, 640px square). The blur is saved into the files themselves, so the sharp design is never on the site. To make a new one from a sharp picture: `magick sharp.png -resize 640x640^ -gravity center -extent 640x640 -gaussian-blur 0x12 out.png && cwebp -q 70 out.png -o assets/drop/teaser-left.webp` (needs ImageMagick and cwebp). The date wording is in `index.html`; the countdown uses `DROP_AT` in `config.js`.
 - `assets/brand/`: the personal bits. `pineabur-peek.webp` looks over the top of the dark drop block, `pineabur-camera.webp` sits on the creator program button (both from the `Pineabur` folder), `footer-art.webp` is `Branding/Header.jpg` made twice as big and faded in at the bottom of the home and support pages, and `mini-maru-tag.svg` is the clothing-tag wordmark in the footer. To drop the footer art, delete the `footer-art` block in `index.html` and `support/index.html`.
 - `creators.html`: the creator program application (it used to be the home page). Old `/#apply` links redirect to it.
-- **Sticker picker** (the `slaps` section, right under the grid): every sticker design as a small picture. Tapping one shows it large and points the Buy button at that exact design on Etsy (the listing link plus `?variation0=<id>`). On a computer, hovering previews a design. The list is `MINIMARU_SLAPS` in `catalog.js`: `variation` is Etsy's id for that design, and `soldOut: true` marks one as gone. Each design needs two pictures cut from a real photo in `assets/shop/stickers/`: `<id>.webp` (272×104) and `<id>-lg.webp` (720×300). The sticker card in the grid jumps down to this section.
-- **Join the crew** (the `crew` section, after the stickers): a "Sign up" button that turns into an email field. The email goes to the Google Sheet (section 1). The sentence about the drop reminder and the 15% code hides itself once `DROP_AT` has passed; change the wording in `index.html`. The code itself has to exist on Etsy and the reminder email has to be sent by you: the site only collects the address.
+- **Sticker picker** (the `slaps` section, right under the grid): every sticker design as a small picture. Tapping one shows it large and points the "Buy on our Etsy" button at that exact design on Etsy (the listing link plus `?variation0=<id>`). On a computer, hovering previews a design. The list is `MINIMARU_SLAPS` in `catalog.js`: `variation` is Etsy's id for that design, and `soldOut: true` marks one as gone. Each design needs two pictures cut from a real photo in `assets/shop/stickers/`: `<id>.webp` (272×104) and `<id>-lg.webp` (720×300). The sticker card in the grid jumps down to this section. The dark tag under the heading is the `deal` line in `MINIMARU_SLAPS`: it describes a discount that really exists on Etsy right now, so empty it (`deal: ""`) when that offer ends.
+- **Sign-up block** (the `crew` section, after the stickers): "Get 15% off our upcoming drop", an email field and a photo. The email goes to the **Emails** tab (section 1). The code itself has to exist on Etsy and the email with the code has to be sent by you: the site only collects the address.
+- **Sign-up pop-up** (the `pop` dialog at the bottom of `index.html`): the same offer, shown once, about 2.5 seconds after a visitor reaches the product grid. Closing it or signing up is remembered in that browser, so it does not come back. To see it again while testing, use a private window.
+- **Creator program block** (the `creators` section, after the sign-up block): a photo and an "Apply now" button to `creators.html`. The creator program is not in the header.
 - **Reviews** (the `reviews` section, last thing before the footer, kept small on purpose): three real Etsy reviews, copied word for word, with first names only. The heading ("5.0 from 137 reviews on Etsy") was read off the Etsy shop page on Dec 10, 2026 and does not update itself. Only use numbers Etsy actually shows. The line under the reviews about the previous Shopify store (1,000+ five-star reviews, 30,000+ orders) is the owner's own figure.
-- **Photos of people** (`assets/brand/crew-photo.webp`, `creator-smile.webp`): real photos from the brand's own shoots. Nothing a visitor sees on this site may be AI-generated. Use existing real photos.
+- **Photos of people** (`assets/brand/crew-photo.webp`, `signup-photo.webp`, `popup-photo.webp`): real photos from the brand's own shoots. Nothing a visitor sees on this site may be AI-generated. Use existing real photos.
 
 ## Creator program page and its share link
 
@@ -124,8 +138,9 @@ It needs `cwebp` (`brew install webp`) and only redoes photos that changed.
 
 `support/index.html` is the page at <https://www.minimaru.shop/support>. All of its wording is in that one file.
 
-The header on every page has two links: "Shop" and "Creator Program". People reach support from the "Need Support? Tap Here." button at the bottom of the home page (the `support-cta` section in `index.html`), with the creator program block right under it.
+The header on every page has "Shop", a "Collections" menu and a search icon. People reach support from the line at the bottom of the home page (the `support-cta` section in `index.html`).
 
+- **Swap or return form:** the "Start a swap or return" button opens a short form (email, order number, what they need, details). It goes to the **Requests** tab of the sheet. If the sheet is not connected, or the send fails, it opens an email to the support address with the same details filled in, so no request is lost.
 - **Return and swap rules:** size swaps and returns within 14 days of delivery, damaged or wrong items within 7 days. If you change these, change your Etsy shop policy to match, since orders are placed on Etsy.
 - **Support email:** appears three times in the file (two buttons and the line under them). Change all three together.
 - The Instagram button follows `INSTAGRAM_URL` in `config.js`.

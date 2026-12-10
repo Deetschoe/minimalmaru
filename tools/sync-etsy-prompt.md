@@ -21,7 +21,8 @@ Save, Renew, Deactivate, or any listing setting. Read only.
 3. For every listing on Etsy, note:
    - the price the buyer pays now, and the crossed-out original price if it is on sale
    - units left (total across sizes), or sold out
-   - for clothing: which sizes are sold out
+   - for clothing: which sizes are sold out, and which have fewer than 10 left
+   - any sale or bundle offer shown on the sticker slap listing (what it is and when it ends)
    - for the sticker slap listing: every "Design" option, its option id, and whether it is sold out.
      The option id is the number that ends up in the listing URL as `variation0=<id>` when
      that design is picked.
@@ -31,6 +32,7 @@ Save, Renew, Deactivate, or any listing setting. Read only.
    - listings on Etsy that are missing from `catalog.js`
    - products in `catalog.js` whose Etsy listing is gone or inactive
    - sticker designs added, removed or sold out
+   - whether the `deal` line in `MINIMARU_SLAPS` still describes an offer that is live on Etsy
 
 5. Edit the files (skip this step in CHECK ONLY mode):
    - `catalog.js`: `price`, `was` (delete `was` when the sale has ended), `stock`.
@@ -39,11 +41,16 @@ Save, Renew, Deactivate, or any listing setting. Read only.
      it is back, fix a changed `variation` id. For a brand-new design, add the entry and tell
      the owner it needs two cut-out pictures (`assets/shop/stickers/<id>.webp`, 272x104, and
      `<id>-lg.webp`, 720x300) made from a real photo. Never generate an image.
-   - `products.js`: add a size to `soldOut` when Etsy shows it sold out, remove it when it is
-     back. Match products by `id` (the two files share ids). Leave the rest of that file alone.
+   - `catalog.js`, `MINIMARU_SLAPS.deal`: if the offer it describes has ended, set `deal: ""`.
+     If Etsy shows a different offer on the sticker listing, do not write new wording yourself:
+     tell the owner what Etsy shows and ask.
+   - `products.js`: add a size to `soldOut` when Etsy shows it sold out or fewer than 10 left,
+     remove it when it is back. Match products by `id` (the two files share ids). Leave the rest of that file alone.
    - Update the "checked <date>" wording in the comment at the top of `catalog.js` to today.
    - Do not add a new product block on your own: list what is missing and ask. A new product
      needs real photos and a name the owner picks.
+   - Leave `series`, `top`, `MINIMARU_SERIES`, `MINIMARU_LAST` and `MINIMARU_FEATURED` alone:
+     those are the owner's choices, not Etsy data.
    - Change nothing else: no copy, no layout, no other file.
 
 6. Check your work: run `node --check catalog.js` and `node --check products.js`, then show

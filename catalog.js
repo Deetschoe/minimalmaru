@@ -2,7 +2,7 @@
   Minimaru shop catalog: what the home page shows.
 
   Source: the live Etsy shop (etsy.com/shop/minimalanimeclothes), checked Dec 9, 2026.
-  Nothing is sold on this site. Every "Buy on Etsy" button opens that product's
+  Nothing is sold on this site. Every "Buy on our Etsy" button opens that product's
   Etsy listing, where the buyer picks size/design and pays.
 
   HOW TO UPDATE
@@ -10,9 +10,16 @@
                          `was` is the crossed-out original price; delete `was` when the sale ends.
   - Stock:               edit `stock` (units left on Etsy). 25 or fewer shows "Only N left";
                          0 shows "Sold out".
-  - Series filter:       `series` is the group the product shows under on the home page
-                         ("Pineabur", "One Piece", "JoJo's Bizarre Adventure" or "Misc").
-                         The filter buttons follow MINIMARU_SERIES at the bottom.
+  - Series filter:       `series` is the collection the product shows under on the home page
+                         ("One Piece", "JoJo's Bizarre Adventure", "Demon Slayer", "Japan" or
+                         "Pineabur"). A product in more than one writes a list:
+                         series: ["One Piece", "Demon Slayer"].
+                         The filter buttons follow MINIMARU_SERIES at the bottom. The same names are
+                         in the "Collections" menu at the top of index.html, creators.html and
+                         support/index.html: a new collection needs a line there too.
+  - Order:               products show in the order they are written here, except that
+                         MINIMARU_LAST collections (Pineabur) drop to the end of the list.
+                         top: true keeps one of them at its written place.
   - Hide a product:      add hidden: true
   - Put on the home hero: add its id to MINIMARU_FEATURED at the bottom.
                          If you change the FIRST entry, also update the
@@ -28,7 +35,7 @@ window.MINIMARU_SHOP = [
     id: "ramen-hoodie",
     name: "Ramen Hoodie Japanese Multicolor Brand",
     category: "Hoodies & Crewnecks",
-    series: "Misc",
+    series: "Japan",
     price: 37.5,
     stock: 224,
     images: 4,
@@ -47,7 +54,7 @@ window.MINIMARU_SHOP = [
     id: "taiyaki-hoodie",
     name: "Taiyaki Japanese Multicolor Hoodie",
     category: "Hoodies & Crewnecks",
-    series: "Misc",
+    series: "Japan",
     price: 37.5,
     stock: 215,
     images: 3,
@@ -67,6 +74,7 @@ window.MINIMARU_SHOP = [
     name: "Pineabur Japan Brand Green Hoodie",
     category: "Hoodies & Crewnecks",
     series: "Pineabur",
+    top: true,
     price: 33.75,
     stock: 240,
     images: 3,
@@ -197,7 +205,7 @@ window.MINIMARU_SHOP = [
     id: "slayer-black-hoodie",
     name: "Anime Slayer Embroidered Black Hoodie",
     category: "Hoodies & Crewnecks",
-    series: "Misc",
+    series: "Demon Slayer",
     price: 45.0,
     stock: 11,
     images: 2,
@@ -346,7 +354,7 @@ window.MINIMARU_SHOP = [
     id: "scared-boy-shirt",
     name: "Anime Scared Boy Design, Blue Shirt",
     category: "Shirts",
-    series: "Misc",
+    series: "Demon Slayer",
     price: 25.0,
     stock: 3,
     images: 2,
@@ -461,7 +469,7 @@ window.MINIMARU_SHOP = [
     id: "anime-sticker-slap",
     name: "Anime Sticker Slap - Waterproof Highquality",
     category: "Goods",
-    series: "Misc",
+    series: ["One Piece", "JoJo's Bizarre Adventure", "Demon Slayer"],
     price: 7.5,
     stock: 575,
     images: 3,
@@ -476,7 +484,7 @@ window.MINIMARU_SHOP = [
 ];
 
 /*
-  Sticker slap picker (the "Pick your slap" section on the home page).
+  Sticker slap picker (the "Sticker Slaps" section on the home page).
   One entry per design on the Etsy listing. `variation` is Etsy's own number for that
   design: the Buy button adds it to the listing link (?variation0=NUMBER) so Etsy opens
   with that design already chosen. Read from the listing on Dec 10, 2026.
@@ -487,9 +495,12 @@ window.MINIMARU_SHOP = [
                           assets/shop/stickers/<id>.webp     small cut-out (272 x 104)
                           assets/shop/stickers/<id>-lg.webp  bigger photo  (720 x 300)
   Price and sale price come from the "anime-sticker-slap" product above.
+  `deal` is one short line about a real, running Etsy offer (read from Shop Manager >
+  Marketing > Sales and discounts on Dec 10, 2026). Set it to "" when that offer ends.
 */
 window.MINIMARU_SLAPS = {
   product: "anime-sticker-slap",
+  deal: "Etsy bundle: 30% off with the Red Hair Pirates beanie + jacket.",
   items: [
     { id: "luffy",      name: "Luffy",      variation: "7411421502" },
     { id: "chopper",    name: "Chopper",    variation: "7352073949" },
@@ -508,14 +519,17 @@ window.MINIMARU_SLAPS = {
   ]
 };
 
-// Photos shown at the top of the home page: [product id, photo number].
+// Photos shown at the top of the home page: [product id, photo number]. No Pineabur here.
 window.MINIMARU_FEATURED = [
   ["ramen-hoodie", 2],
-  ["pineabur-brown-hoodie", 1],
+  ["taiyaki-hoodie", 1],
   ["sp-varsity-jacket", 1],
   ["wano-kimono-jacket", 2],
-  ["pineabur-green-hoodie", 2],
+  ["red-hair-pirate-jacket", 1],
 ];
 
-// Order of the series filter buttons on the home page.
-window.MINIMARU_SERIES = ["Pineabur", "One Piece", "JoJo's Bizarre Adventure", "Misc"];
+// Order of the collection filter buttons on the home page.
+window.MINIMARU_SERIES = ["One Piece", "JoJo's Bizarre Adventure", "Demon Slayer", "Japan", "Pineabur"];
+
+// Collections that go to the end of the product list (see "Order" at the top).
+window.MINIMARU_LAST = ["Pineabur"];

@@ -5,7 +5,8 @@
     The "Web app URL" you get after deploying google-apps-script/Code.gs from
     your Google Sheet (see README.md, "Connect the Google Sheet").
     It looks like: https://script.google.com/macros/s/AKfy.../exec
-    While this is empty the site will not accept sign-ups or applications.
+    While this is empty the site will not accept sign-ups or applications,
+    and the swap/return form on the support page opens an email instead.
 */
 window.MINIMARU_CONFIG = {
   SHEET_ENDPOINT: "",
