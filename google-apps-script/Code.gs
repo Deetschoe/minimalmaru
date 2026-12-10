@@ -1,4 +1,7 @@
 /**
+ * @OnlyCurrentDoc
+ * (The line above limits this script to the one sheet it lives in. It cannot touch your other files.)
+ *
  * Minimaru website -> one Google Sheet with three tabs.
  *
  *   "Sign-ups"       Drop sign-ups from the home page (the pop-up and the sign-up block).
@@ -27,10 +30,10 @@ var SIGNUPS_TAB = 'Sign-ups';
 var CREATORS_TAB = 'Creator forms';
 var RETURNS_TAB = 'Returns';
 
-// Optional: put your email here to get a short note for every creator application
-// and every swap / return request. Leave as '' to turn notes off.
-// Email sign-ups never send a note.
-var NOTIFY_EMAIL = '';
+// Where the short "new request" note goes: one for every swap / return request and every
+// creator application. Hitting reply on a note answers the customer directly.
+// Set to '' to turn notes off. Email sign-ups never send a note.
+var NOTIFY_EMAIL = 'minimaruclothing@gmail.com';
 
 var MIN_PICKS = 1;
 var MAX_PICKS = 4;
@@ -43,7 +46,7 @@ var CREATORS_HEADERS = [
 ];
 var RETURNS_HEADERS = [
   'Received', 'Status', 'Email', 'Order number', 'Purchase date', 'What they need',
-  'Can drop it off once they have the label?', 'Details', 'Notes'
+  'What went wrong', 'Send replacement to', 'Can drop it off once they have the label?', 'Notes'
 ];
 var NEEDS = ['Size swap', 'Return', 'Arrived damaged or wrong'];
 var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -85,14 +88,22 @@ function saveReturn(email, data) {
   var need = NEEDS.indexOf(data.need) !== -1 ? data.need : 'Size swap';
   var dropoff = clean(data.dropoff, 40);
   var details = clean(data.details, 800);
+  // A plain return is a refund, so there is nothing to send back out.
+  var shipto = '';
+  if (need !== 'Return') {
+    var address = clean(data.address, 300);
+    shipto = data.shipto === 'A new address' && address ? 'New address: ' + address : 'Same address as the order';
+  }
   if (!order) return { ok: false, error: 'Missing order number' };
 
   getSheet(RETURNS_TAB, RETURNS_HEADERS).appendRow(
-    [new Date(), 'New', clean(email, 120), order, purchased, need, dropoff, details, '']);
+    [new Date(), 'New', clean(email, 120), order, purchased, need, details, shipto, dropoff, '']);
 
-  notify('Minimaru ' + need.toLowerCase() + ': order ' + order,
-    need + '\nOrder: ' + order + '\nPurchased: ' + purchased + '\nCan drop it off once they have the label: ' + dropoff +
-    '\nFrom: ' + email + '\n\n' + details);
+  notify(need + ': order ' + order,
+    'Request: ' + need + '\nOrder number: ' + order + '\nPurchase date: ' + purchased +
+    '\nWhat went wrong: ' + details + (shipto ? '\nSend the replacement to: ' + shipto : '') +
+    '\nCan drop it off once they have the label: ' + dropoff + '\nCustomer email: ' + email +
+    '\n\nReply to this email to answer them. The request is also in the Returns tab of the sheet.', email);
   return { ok: true };
 }
 
@@ -120,14 +131,15 @@ function saveApplication(email, data) {
   getSheet(CREATORS_TAB, CREATORS_HEADERS).appendRow(line);
 
   notify('New Minimaru creator application: ' + name,
-    name + ' <' + email + '>\n' + location + '\n' + link + '\n\nPicks: ' + summary.join(', ') + '\n\n' + about + '\n\n' + make);
+    name + ' <' + email + '>\n' + location + '\n' + link + '\n\nPicks: ' + summary.join(', ') + '\n\n' + about + '\n\n' + make, email);
   return { ok: true };
 }
 
 // The row is already saved when this runs, so a mail problem must never turn into an error for the visitor.
-function notify(subject, body) {
+// replyTo is the customer, so answering the note answers them.
+function notify(subject, body, replyTo) {
   if (!NOTIFY_EMAIL) return;
-  try { MailApp.sendEmail(NOTIFY_EMAIL, subject, body); } catch (ignore) {}
+  try { MailApp.sendEmail({ to: NOTIFY_EMAIL, subject: subject, body: body, replyTo: replyTo, name: 'Minimaru site' }); } catch (ignore) {}
 }
 
 // Opening the web app URL in a browser shows this, so you can check it is live.
@@ -196,6 +208,6 @@ function testWrite() {
   }));
   Logger.log('swap: ' + post({
     type: 'return', email: 'test@example.com', order: '1234567890', purchased: 'Dec 2',
-    need: 'Size swap', dropoff: 'Yes', details: 'Test: need an L instead of an M'
+    need: 'Size swap', details: 'Test: too small, need an L instead of an M', shipto: 'Same address as my order', dropoff: 'Yes'
   }));
 }

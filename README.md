@@ -31,7 +31,7 @@ One Google Sheet, three tabs. The script makes the tabs by itself.
 | --- | --- | --- |
 | **Sign-ups** | Home page sign-ups (the pop-up and the "Get 15% off" block). One row per email; signing up twice does not add a second row. This is the list that gets the drop code. | Email, Signed up |
 | **Creator forms** | Creator program applications. Every application is a new row. | Received, Status, Name, Email, Based in, the two answers, Link, Pick 1 to 4 with sizes, Notes |
-| **Returns** | Swap and return requests from the support page. Every request is a new row. | Received, Status, Email, Order number, Purchase date, What they need, Can drop it off once they have the label?, Details, Notes |
+| **Returns** | Swap and return requests from the support page. Every request is a new row. | Received, Status, Email, Order number, Purchase date, What they need, What went wrong, Send replacement to, Can drop it off once they have the label?, Notes |
 
 Someone who only applied or asked for a swap is never added to **Sign-ups**: they did not ask for marketing emails.
 
@@ -53,7 +53,7 @@ Good to know:
 - Use a private window for testing: after a sign-up, or after closing the pop-up, that browser remembers it and stops showing the pop-up and the form.
 - If you edit `Code.gs` later (or paste in a newer copy), use **Deploy → Manage deployments → Edit → Version: New version** so the URL stays the same. Until you do that, the old code keeps running.
 - Older tabs in the sheet (**Crew**, **Applications**) are left alone; new rows go to **Sign-ups**, **Creator forms** and **Returns**.
-- To get an email for each application and swap/return request, set `NOTIFY_EMAIL` at the top of `Code.gs`. Sign-ups never send one.
+- Every swap/return request and every creator application also sends a short note to `NOTIFY_EMAIL` (top of `Code.gs`, set to the support address). Hitting reply on a note answers the customer. Set it to `''` to turn notes off. Sign-ups never send one.
 - Do not rename the three tabs or move, insert or delete their columns: the script finds tabs by name and writes by column position. Add your own columns to the right of the last one.
 - The sign-up pop-up stays off until `SHEET_ENDPOINT` is filled in (it would offer a code and then turn the email away). To look at it before that, open `https://www.minimaru.shop/?popup`.
 - The sign-up says "Unsubscribe any time", so every email you send to the **Sign-ups** list needs an unsubscribe link (any email tool adds one), and anyone who asks gets their row deleted.
@@ -144,7 +144,7 @@ It needs `cwebp` (`brew install webp`) and only redoes photos that changed.
 
 The header on every page has "Shop", a "Collections" menu and a search icon. People reach support from the line at the bottom of the home page (the `support-cta` section in `index.html`).
 
-- **Swap or return form:** the "Start a swap or return" button opens a short form (email, order number, purchase date, what they need, whether they can drop the parcel off once they have the return label, details). It goes to the **Returns** tab of the sheet. If the sheet is not connected, or the send fails, it opens an email to the support address with the same details filled in, so no request is lost.
+- **Swap or return form:** the "Start a swap or return" button opens a short form (email, order number, purchase date, what they need, what went wrong, same address or a new one for the replacement, whether they can drop the parcel off once they have the return label). It goes to the **Returns** tab of the sheet. If the sheet is not connected, or the send fails, it opens an email to the support address with the same details filled in, so no request is lost.
 - **Return and swap rules:** size swaps and returns within 14 days of delivery, damaged or wrong items within 7 days. The team emails a return label within 24 hours of the request, the customer sends the item back, and the replacement ships to the address on the order. If you change these, change your Etsy shop policy to match, since orders are placed on Etsy.
 - **Support email:** appears four times in the file: two buttons, the line under them, and `MAIL` in the script at the bottom (used when the form falls back to email). Change all four together.
 - The Instagram button follows `INSTAGRAM_URL` in `config.js`.

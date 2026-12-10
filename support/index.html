@@ -104,11 +104,11 @@
         </div>
         <ul class="policy-notes muted">
           <li>We're usually pretty flexible, especially if the item has only been worn a few times.</li>
-          <li>How it works: we email a return label within 24 hours, you send the item back, and we ship the replacement to the address on your order.</li>
+          <li>How it works: we email a return label within 24 hours, you send the item back, and we ship the replacement to the address on your order (or a new one, if you ask).</li>
           <li>Return postage is yours to cover unless the mistake was ours.</li>
         </ul>
         <!-- With scripts off this is a plain email link. With scripts on it opens the short form below. -->
-        <a class="btn" id="rma-open" href="mailto:minimaruclothing@gmail.com?subject=Size%20swap%20or%20return&amp;body=Order%20number%3A%20%0A%0APurchase%20date%3A%20%0A%0ASwap%20or%20return%3A%20%0A%0ASize%20you%20need%20(for%20a%20swap)%3A%20%0A%0AWe%20send%20a%20return%20label%20within%2024%20hours.%20Can%20you%20drop%20it%20off%20once%20you%20have%20it%3F%20%0A">Start a swap or return</a>
+        <a class="btn" id="rma-open" href="mailto:minimaruclothing@gmail.com?subject=Size%20swap%20or%20return&amp;body=Swap%20or%20return%3A%20%0AOrder%20number%3A%20%0APurchase%20date%3A%20%0AWhat%20went%20wrong%3A%20%0ASend%20the%20replacement%20to%20(same%20address%20as%20the%20order%2C%20or%20a%20new%20one)%3A%20%0AWe%20email%20a%20return%20label%20within%2024%20hours.%20Can%20you%20drop%20it%20off%20once%20you%20have%20it%3F%20%0A">Start a swap or return</a>
         <form class="rma" id="rma-form" novalidate hidden>
           <div class="rma-row">
             <div class="field">
@@ -135,16 +135,28 @@
             </div>
           </div>
           <div class="field">
+            <label for="rma-details">What went wrong?</label>
+            <textarea id="rma-details" name="details" maxlength="800" placeholder="A few words is plenty. For a swap, add the size you need." required></textarea>
+          </div>
+          <div class="field" id="rma-shipto-field">
+            <label for="rma-shipto">Where should we send the replacement?</label>
+            <select class="select" id="rma-shipto" name="shipto">
+              <option value="">Choose one</option>
+              <option>Same address as my order</option>
+              <option>A new address</option>
+            </select>
+          </div>
+          <div class="field" id="rma-address-field" hidden>
+            <label for="rma-address">New address</label>
+            <textarea id="rma-address" name="address" maxlength="300" autocomplete="street-address" rows="3"></textarea>
+          </div>
+          <div class="field">
             <label for="rma-dropoff">We'll email a return label within 24 hours. Can you drop it off once you have it?</label>
             <select class="select" id="rma-dropoff" name="dropoff" required>
               <option value="">Choose one</option>
               <option>Yes</option>
               <option>Not right away</option>
             </select>
-          </div>
-          <div class="field">
-            <label for="rma-details">Details</label>
-            <textarea id="rma-details" name="details" maxlength="800" placeholder="The size you need, or what's wrong"></textarea>
           </div>
           <div class="hp" aria-hidden="true">
             <label for="rma-website">Leave this empty</label>
@@ -213,24 +225,46 @@
         form.elements.email.focus();
       });
 
+      // A plain "Return" is a refund, so there is no replacement to address.
+      // The new-address box only shows when they pick "A new address".
+      var f = form.elements, shipField = $("rma-shipto-field"), addrField = $("rma-address-field");
+      function sync() {
+        var refund = f.need.value === "Return";
+        shipField.hidden = refund;
+        addrField.hidden = refund || f.shipto.value !== "A new address";
+      }
+      f.need.addEventListener("change", sync);
+      f.shipto.addEventListener("change", sync);
+      sync();
+
+      // The same details, laid out so the email reads at a glance. They only have to press send.
+      function lines(d) {
+        var out = ["Request: " + d.need, "Order number: " + d.order, "Purchase date: " + d.purchased, "What went wrong: " + d.details];
+        if (d.shipto) out.push("Send the replacement to: " + (d.shipto === "A new address" ? d.address : "Same address as the order"));
+        out.push("Can drop it off once I have the return label: " + d.dropoff, "My email: " + d.email);
+        return out.join("\n") + "\n";
+      }
+
       function viaEmail(d, note) {
-        var body = "Order number: " + d.order + "\nPurchase date: " + d.purchased + "\nWhat I need: " + d.need +
-          "\nCan drop it off once I have the return label: " + d.dropoff +
-          "\nDetails: " + d.details + "\nReply to: " + d.email + "\n";
-        say(note + " If nothing opens, email us at " + MAIL + ".");
-        location.href = "mailto:" + MAIL + "?subject=" + encodeURIComponent(d.need + ", order " + d.order) + "&body=" + encodeURIComponent(body);
+        say(note + " Just press send. If nothing opens, email us at " + MAIL + ".");
+        location.href = "mailto:" + MAIL + "?subject=" + encodeURIComponent(d.need + ": order " + d.order) + "&body=" + encodeURIComponent(lines(d));
       }
 
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         if (busy) return;
-        var f = form.elements;
-        var d = { type: "return", email: f.email.value.trim(), order: f.order.value.trim(), purchased: f.purchased.value.trim(), need: f.need.value, dropoff: f.dropoff.value, details: f.details.value.trim(), website: f.website.value };
+        var refund = f.need.value === "Return";
+        var d = { type: "return", email: f.email.value.trim(), order: f.order.value.trim(), purchased: f.purchased.value.trim(), need: f.need.value,
+          details: f.details.value.trim(), shipto: refund ? "" : f.shipto.value, address: "", dropoff: f.dropoff.value, website: f.website.value };
+        if (d.shipto === "A new address") d.address = f.address.value.trim().replace(/\s*\n\s*/g, ", ");
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) { say("Check that email address.", true); f.email.focus(); return; }
         if (!d.order) { say("Add your order number. It's in your Etsy order email.", true); f.order.focus(); return; }
         if (!d.purchased) { say("Add your purchase date. Roughly is fine.", true); f.purchased.focus(); return; }
+        if (!d.details) { say("Tell us what went wrong. A few words is plenty.", true); f.details.focus(); return; }
+        if (!refund && !d.shipto) { say("Same address as your order, or a new one?", true); f.shipto.focus(); return; }
+        if (d.shipto === "A new address" && d.address.length < 8) { say("Add the new address.", true); f.address.focus(); return; }
         if (!d.dropoff) { say("Let us know if you can drop it off once you have the label.", true); f.dropoff.focus(); return; }
-        if (!c.SHEET_ENDPOINT) { viaEmail(d, "Opening an email with your details filled in."); return; }
+        if (!c.SHEET_ENDPOINT) { viaEmail(d, "Opening an email with everything filled in."); return; }
 
         busy = true; send.disabled = true; send.textContent = "Sending";
         say("");
@@ -244,7 +278,7 @@
           form.hidden = true;
           say("Got it. We'll email " + d.email + " within 24 hours with your return label or next steps.");
         }).catch(function () {
-          viaEmail(d, "That didn't send, so we're opening an email with your details instead.");
+          viaEmail(d, "That didn't send, so we're opening an email with everything filled in instead.");
         }).then(function () {
           clearTimeout(timer); busy = false; send.disabled = false; send.textContent = "Send request";
         });
