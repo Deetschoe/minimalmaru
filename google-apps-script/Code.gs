@@ -154,6 +154,15 @@ function getSheet(name, headers) {
     sheet.appendRow(headers);
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+    // Keep what people typed exactly as typed: without this, Sheets turns an order number
+    // like 0012345 into 12345 and an answer like 12-25 into a date. Date columns are left alone.
+    try {
+      headers.forEach(function (h, i) {
+        if (h !== 'Received' && h !== 'Signed up') {
+          sheet.getRange(1, i + 1, sheet.getMaxRows(), 1).setNumberFormat('@');
+        }
+      });
+    } catch (err) {}
   }
   return sheet;
 }
@@ -186,7 +195,7 @@ function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-// Run this once from the editor (Run > testWrite) to authorize the script and confirm it can
+// Run this once from the editor (pick testWrite in the toolbar, press Run) to authorize the script and confirm it can
 // write to the sheet. It should leave ONE row in "Emails" (test@example.com) and TWO rows in
 // "Requests" (a creator application and a swap). Delete those three rows afterwards.
 function testWrite() {

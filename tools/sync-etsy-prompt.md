@@ -54,11 +54,15 @@ Save, Renew, Deactivate, or any listing setting. Read only.
    - Change nothing else: no copy, no layout, no other file.
 
 6. Check your work: run `node --check catalog.js` and `node --check products.js`, then show
-   `git diff --stat` and the diff of both files.
+   `git diff HEAD -- catalog.js products.js` (the full diff of both files).
 
-7. Ask the owner: "Commit and push these changes to the live site?" Only after a clear yes:
-   `git add catalog.js products.js`, commit with a message like
-   "Sync prices and stock with Etsy (<date>)", and `git push`. The site updates about a
+7. Before asking to publish, run `git status -sb` and `git log origin/main..HEAD --oneline`.
+   A push publishes everything that is committed, not only this sync. So if the branch is
+   not `main`, if any other file is changed or staged, or if there are commits that were
+   never pushed, tell the owner exactly what else is there and stop: do not commit or push.
+   Otherwise ask the owner: "Commit and push these changes to the live site?" Only after a
+   clear yes: `git commit catalog.js products.js -m "Sync prices and stock with Etsy (<date>)"`
+   (this commits those two files and nothing else) and `git push`. The site updates about a
    minute later. If the answer is no, leave the files as they are and stop.
 
 ## Rules

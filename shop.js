@@ -213,6 +213,9 @@
     var pop = $("#pop"), grid = $("#shop-grid");
     if (!pop || !pop.showModal || !grid || !window.IntersectionObserver) return;
     if (!dropAhead() || stored(POPUP_KEY) || stored(CREW_KEY)) return;
+    // No pop-up until the Google Sheet is connected: it would offer a code and then turn the email away.
+    // To look at it before then, open the site with ?popup at the end of the address.
+    if (!CONFIG.SHEET_ENDPOINT && !/[?&]popup\b/.test(location.search)) return;
     var tries = 0;
     function show() {
       if (stored(POPUP_KEY) || stored(CREW_KEY)) return;
@@ -260,11 +263,13 @@
     if (ITEMS.some(function (p) { return p.was; })) seen.push("On sale");
     return seen;
   }
-  // Search looks at the name, type and collection, plus the sticker design names for the sticker slap.
+  // Search looks at the name, collection and type, plus the sticker design names for the sticker slap.
   function plain(text) { return String(text).toLowerCase().replace(/['’]/g, "").replace(/\s+/g, " ").trim(); }
   function searchText(p) {
     if (!p._search) {
-      var words = [p.name, p.category].concat(seriesOf(p));
+      var words = [p.name].concat(seriesOf(p));
+      // The type too ("Shirts" finds the button-ups), but not a joint one: "crewneck" should not find every hoodie.
+      if (p.category.indexOf("&") === -1) words.push(p.category);
       if (seriesOf(p).indexOf("JoJo's Bizarre Adventure") !== -1) words.push("JJBA");
       if (SLAPS && SLAPS.product === p) SLAPS.items.forEach(function (it) { words.push(it.name); });
       p._search = plain(words.join(" "));
@@ -272,8 +277,8 @@
     return p._search;
   }
   function matches(p) {
-    if (query) return query.split(" ").every(function (w) { return searchText(p).indexOf(w) !== -1; });
-    if (activeSeries !== "All" && seriesOf(p).indexOf(activeSeries) === -1) return false;
+    if (query) { if (!query.split(" ").every(function (w) { return searchText(p).indexOf(w) !== -1; })) return false; }
+    else if (activeSeries !== "All" && seriesOf(p).indexOf(activeSeries) === -1) return false;
     if (activeType === "All") return true;
     if (activeType === "On sale") return !!p.was;
     return p.category === activeType;
@@ -311,9 +316,10 @@
     var box = $("#shop-search");
     if (!box) return;
     box.addEventListener("input", function () {
+      var fresh = !query;
       query = plain(box.value);
-      // A search looks through everything, whatever filter was on.
-      if (query) { activeSeries = "All"; resetType(); renderFilters(); }
+      // A new search looks through everything, whatever filter was on. (The type menu still narrows it afterwards.)
+      if (query && fresh) { activeSeries = "All"; resetType(); renderFilters(); }
       renderGrid();
     });
     // "Search" on a phone keyboard puts the keyboard away so the results show.
@@ -474,8 +480,26 @@
     }
     var m = location.hash.match(/^#p=([\w-]+)$/);
     if (m && BY_ID[m[1]]) openProduct(BY_ID[m[1]]);
-    else if (dlg.open) dlg.close();
+    else {
+      if (dlg.open) dlg.close();
+      // A shared link to a product that is no longer listed: show the shop, without the dead link in the address.
+      if (m) { openedHere = false; dropHash(); }
+    }
   }
+  // On this page the header's collection links and search icon act straight away,
+  // so they never pile up entries behind the Back button.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.pathname !== location.pathname || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var c = a.hash.match(/^#c=([\w-]+)$/);
+    if (!c && a.hash !== "#search") return;
+    e.preventDefault();
+    if (c) {
+      resetType();
+      setSeries(seriesList().filter(function (name) { return slug(name) === c[1]; })[0] || "All");
+      $("#shop").scrollIntoView();
+    } else focusSearch();
+  });
   $("#pd-close").addEventListener("click", function () { dlg.close(); });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener("close", clearHash);
