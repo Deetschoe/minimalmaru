@@ -399,6 +399,49 @@
     window.scrollTo(0, 0);
   }
 
+  // ---------- share link ----------
+
+  var copyTimer = null;
+
+  function legacyCopy(text) {
+    var box = document.createElement("textarea");
+    box.value = text;
+    box.setAttribute("readonly", "");
+    box.style.position = "fixed";
+    box.style.opacity = "0";
+    document.body.appendChild(box);
+    box.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(box);
+    return ok;
+  }
+
+  function copyShareLink() {
+    var btn = $("#copy-link");
+    var label = $("#copy-link-text");
+    var url = btn.getAttribute("data-url");
+    var idle = btn.getAttribute("data-idle") || label.textContent;
+    btn.setAttribute("data-idle", idle);
+
+    function done(ok) {
+      // If the browser won't copy, show the address so it can be copied by hand.
+      label.textContent = ok ? "Link copied" : url.replace("https://www.", "");
+      btn.classList.toggle("is-done", ok);
+      clearTimeout(copyTimer);
+      if (ok) copyTimer = setTimeout(function () {
+        label.textContent = idle;
+        btn.classList.remove("is-done");
+      }, 2200);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(legacyCopy(url)); });
+    } else {
+      done(legacyCopy(url));
+    }
+  }
+
   // ---------- init ----------
 
   function init() {
@@ -419,6 +462,7 @@
     window.addEventListener("hashchange", function () { applyStep(true); });
 
     $("#apply-form").addEventListener("submit", submit);
+    $("#copy-link").addEventListener("click", copyShareLink);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

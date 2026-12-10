@@ -88,12 +88,23 @@ It needs `cwebp` (`brew install webp`) and only redoes photos that changed.
 - `assets/drop/`: the two blurred teaser pictures in the dark drop block ("JJBA + OP drop.") (`teaser-left.webp`, `teaser-right.webp`, 640px square). The blur is saved into the files themselves, so the sharp design is never on the site. To make a new one from a sharp picture: `magick sharp.png -resize 640x640^ -gravity center -extent 640x640 -gaussian-blur 0x12 out.png && cwebp -q 70 out.png -o assets/drop/teaser-left.webp` (needs ImageMagick and cwebp). The date wording is in `index.html`; the countdown uses `DROP_AT` in `config.js`.
 - `assets/brand/`: the personal bits. `pineabur-peek.webp` looks over the top of the dark drop block, `pineabur-camera.webp` sits on the creator program button (both from the `Pineabur` folder), `footer-art.webp` is `Branding/Header.jpg` made twice as big and faded in at the bottom of the home and support pages, and `mini-maru-tag.svg` is the clothing-tag wordmark in the footer. To drop the footer art, delete the `footer-art` block in `index.html` and `support/index.html`.
 - `creators.html`: the creator program application (it used to be the home page). Old `/#apply` links redirect to it.
+- **Reviews** (the `reviews` section in `index.html`, above the support button): three real Etsy reviews, copied word for word, with first names only. The numbers in the heading ("5.0 across 137 reviews", "600+ orders") were read off the Etsy shop page on Dec 10, 2026 and do not update themselves. When you change them, change the "Read all 137 reviews" link text too. Only use numbers Etsy actually shows.
+
+## Creator program page and its share link
+
+`creators.html` is served at <https://www.minimaru.shop/creators> (the `"cleanUrls": true` line in `vercel.json` drops the `.html`; the old `/creators.html` address still works and forwards there). That short address is the one to send people.
+
+- The "Copy link to send a friend" button under the intro copies that address. It is the `data-url` on the `copy-link` button in `creators.html`; the code is the "share link" part of `app.js`.
+- Links inside the site still point at `creators.html` so the local preview (section 3) keeps working.
+- The page ends with a shorter strip of the footer art (`footer-art is-small`).
+
+`vercel.json` also sends three standard safety headers on every page (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`). They need no upkeep.
 
 ## Support page
 
 `support/index.html` is the page at <https://www.minimaru.shop/support>. All of its wording is in that one file.
 
-The header on every page only says "Shop". People reach support from the "Need Support? Tap Here." button at the bottom of the home page (the `support-cta` section in `index.html`), with the creator program block right under it.
+The header on every page has two links: "Shop" and "Creator Program". People reach support from the "Need Support? Tap Here." button at the bottom of the home page (the `support-cta` section in `index.html`), with the creator program block right under it.
 
 - **Return and swap rules:** size swaps and returns within 14 days of delivery, damaged or wrong items within 7 days. If you change these, change your Etsy shop policy to match, since orders are placed on Etsy.
 - **Support email:** appears three times in the file (two buttons and the line under them). Change all three together.
