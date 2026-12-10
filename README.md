@@ -8,6 +8,7 @@ Plain HTML, CSS and JavaScript. No build step, nothing to install.
 | --- | --- |
 | `creators.html` | The creator application page and all its wording |
 | `index.html` | The home page shop preview (see the last section) |
+| `support/index.html` | The support page at `/support`: order help, quick answers, returns and size swaps |
 | `products.js` | The designs, their sizes, and which sizes are sold out |
 | `config.js` | The Google Sheet connection and the 2–4 pick limits |
 | `styles.css`, `app.js` | Look and behaviour |
@@ -85,3 +86,11 @@ It needs `cwebp` (`brew install webp`) and only redoes photos that changed.
 - **Series filter:** each product in `catalog.js` has a `series` line (`Pineabur`, `One Piece`, `JoJo's Bizarre Adventure` or `Misc`). The buttons above the grid come from the `MINIMARU_SERIES` list at the bottom of that file; a series with no products is left out. The menu next to the heading filters by product type.
 - `assets/shop/`: product photos, taken from the shop's own Etsy listings.
 - `creators.html`: the creator program application (it used to be the home page). Old `/#apply` links redirect to it.
+
+## Support page
+
+`support/index.html` is the page at <https://www.minimaru.shop/support>. All of its wording is in that one file.
+
+- **Return and swap rules:** size swaps and returns within 14 days of delivery, damaged or wrong items within 7 days. If you change these, change your Etsy shop policy to match, since orders are placed on Etsy.
+- **Support email:** appears three times in the file (two buttons and the line under them). Change all three together.
+- The Instagram button follows `INSTAGRAM_URL` in `config.js`.

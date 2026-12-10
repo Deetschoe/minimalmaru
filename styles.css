@@ -514,3 +514,35 @@ button.card-tap {
   .apply .section-head { flex-direction: column; align-items: flex-start; gap: 6px; }
   .apply .section-head > .muted { margin: 0; font-size: 14px; }
 }
+
+/* ---------- support page ---------- */
+
+.support-narrow { max-width: 760px; }
+.support-email { margin: 14px 0 0; font-size: 14px; user-select: all; }
+.faq { border-top: 1px solid var(--line); margin-top: 16px; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 56px; padding: 12px 0; font-weight: 500; cursor: pointer; list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: 0 0 auto; font-size: 20px; font-weight: 400; color: var(--muted); }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { margin: 0 0 18px; max-width: 620px; color: #3a3a3a; }
+
+.support-returns { background: var(--soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.policy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.policy-item { background: #fff; border: 1px solid var(--line); padding: 20px; }
+.policy-item h3 { margin: 0 0 6px; font-size: 16px; }
+.policy-item p { margin: 0; font-size: 15px; color: #3a3a3a; }
+.policy-notes { margin: 20px 0 24px; padding-left: 18px; font-size: 14px; }
+.policy-notes li { margin-bottom: 4px; }
+
+.signoff { text-align: center; }
+.signoff h2 { margin-bottom: 4px; }
+.signoff .lede { margin-bottom: 22px; }
+
+@media (max-width: 700px) {
+  .policy { grid-template-columns: 1fr; }
+  .header-nav { gap: 18px; }
+}
