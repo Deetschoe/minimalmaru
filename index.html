@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minimaru — Creator Program</title>
+  <meta name="description" content="Apply to the Minimaru creator program. Pick 2–4 embroidered pieces, tell us a bit about you, and share a link to something you've made.">
+  <meta property="og:title" content="Minimaru — Creator Program">
+  <meta property="og:description" content="Pick 2–4 embroidered pieces, tell us a bit about you, and share a link to something you've made.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/products/ramen-hoodie-2.webp">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="announce">Creator program · applications open</div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="Minimaru home">
+        <img src="assets/logo.png" alt="" width="36" height="36">
+        <span>Minimaru</span>
+      </a>
+      <nav class="header-nav" aria-label="Main">
+        <a href="#designs">Designs</a>
+        <a href="#apply">Apply</a>
+        <a id="ig-link" href="https://www.instagram.com/minimalmaru/" target="_blank" rel="noopener">Instagram</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="intro wrap">
+      <p class="eyebrow">Creator program</p>
+      <h1>Pick your pieces. Show us what you make.</h1>
+      <p class="lede">Minimaru is small embroidered art on hoodies, jackets, shirts and hats. Choose 2–4 designs you'd actually wear, tell us a bit about you, and share a link to something you've made. If it's a fit, we'll email you.</p>
+      <ol class="steps">
+        <li><span>1</span>Pick 2–4 designs and your size</li>
+        <li><span>2</span>Answer three quick questions</li>
+        <li><span>3</span>Share a link to your work</li>
+      </ol>
+    </section>
+
+    <section id="designs" class="wrap section">
+      <div class="section-head">
+        <h2>Designs</h2>
+        <p class="muted" id="design-count"></p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter designs by type"></div>
+      <div class="grid" id="product-grid">
+        <noscript>This page needs JavaScript turned on to show the designs and the application form.</noscript>
+      </div>
+    </section>
+
+    <section id="apply" class="section apply">
+      <div class="wrap apply-inner">
+        <div class="section-head">
+          <h2>Apply</h2>
+          <p class="muted">Takes about two minutes.</p>
+        </div>
+
+        <form id="apply-form" novalidate>
+
+          <fieldset class="block">
+            <legend>Your picks <span class="muted" id="picks-count"></span></legend>
+            <p class="hint">Choose 2 to 4 different designs and the size you'd need for each. Sizes we're out of are marked sold out.</p>
+            <div id="pick-rows"></div>
+            <button type="button" class="btn btn-ghost" id="add-pick">+ Add another design</button>
+            <p class="error" id="picks-error" role="alert" hidden></p>
+          </fieldset>
+
+          <fieldset class="block">
+            <legend>About you</legend>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="f-name">Name</label>
+                <input id="f-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+                <p class="error" data-for="name" role="alert" hidden></p>
+              </div>
+              <div class="field">
+                <label for="f-email">Email</label>
+                <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required>
+                <p class="error" data-for="email" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-location">Where are you based?</label>
+              <input id="f-location" name="location" type="text" maxlength="80" placeholder="e.g. Bay Area, California" required>
+              <p class="hint">Just the general area — city or region is plenty. No street address.</p>
+              <p class="error" data-for="location" role="alert" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="f-about">What are you into?</label>
+              <textarea id="f-about" name="about" rows="3" maxlength="600" required></textarea>
+              <p class="hint">Shows you watch, things you collect, how you spend a free day. A couple of sentences.</p>
+              <p class="error" data-for="about" role="alert" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="f-make">What do you like to make or post?</label>
+              <textarea id="f-make" name="make" rows="3" maxlength="600" required></textarea>
+              <p class="hint">Fit checks, edits, vlogs, photos, skits — or what you'd want to try with these pieces.</p>
+              <p class="error" data-for="make" role="alert" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="f-link">Link to your social or a video you've made</label>
+              <input id="f-link" name="link" type="url" inputmode="url" maxlength="300" placeholder="https://" required>
+              <p class="hint">Instagram, TikTok, YouTube — anything works. No reels yet? Send any video you've shot or edited. It doesn't have to be about clothes.</p>
+              <p class="error" data-for="link" role="alert" hidden></p>
+            </div>
+
+            <!-- Spam trap: real people never see or fill this. -->
+            <div class="hp" aria-hidden="true">
+              <label for="f-website">Leave this empty</label>
+              <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+          </fieldset>
+
+          <p class="error form-error" id="form-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-wide" id="submit-btn">Send application</button>
+          <p class="fineprint">We only use your details to review your application and reply to you.</p>
+        </form>
+
+        <div id="success" class="success" hidden tabindex="-1">
+          <h3>Application sent.</h3>
+          <p>Thanks, <span id="success-name"></span>. We read every one. If it's a fit, you'll hear from us at <strong id="success-email"></strong>.</p>
+          <ul id="success-picks"></ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year">2026</span> Minimaru Clothing</span>
+      <a id="ig-link-footer" href="https://www.instagram.com/minimalmaru/" target="_blank" rel="noopener">Instagram</a>
+    </div>
+  </footer>
+
+  <div class="pickbar" id="pickbar" hidden>
+    <div class="wrap pickbar-inner">
+      <span id="pickbar-text"></span>
+      <a class="btn btn-primary" href="#apply" id="pickbar-cta">Continue</a>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

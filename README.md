@@ -1,0 +1,69 @@
+# Minimaru — Creator Program site
+
+A one-page site where creators pick 2–4 designs with sizes, answer a few questions, and share a link to their work. Each application lands as a row in a Google Sheet.
+
+Plain HTML, CSS and JavaScript. No build step, nothing to install.
+
+| File | What it's for |
+| --- | --- |
+| `index.html` | The page and all its wording |
+| `products.js` | The designs, their sizes, and which sizes are sold out |
+| `config.js` | The Google Sheet connection and the 2–4 pick limits |
+| `styles.css`, `app.js` | Look and behaviour |
+| `assets/` | Logo and product photos |
+| `google-apps-script/Code.gs` | The script that writes applications into your sheet |
+
+## 1. Connect the Google Sheet (about 5 minutes, one time)
+
+Until this is done the form shows "Applications aren't switched on yet" and sends nothing.
+
+1. Open the Google Sheet you want applications in (a new blank one is fine).
+2. **Extensions → Apps Script**. Delete whatever is in the editor and paste in all of `google-apps-script/Code.gs`. Save.
+3. In the toolbar, choose the `testWrite` function and press **Run**. Google asks you to authorize the script; approve it. A tab called **Applications** appears in the sheet with a header row and one test row. Delete the test row.
+4. **Deploy → New deployment → Web app**.
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+5. Copy the **Web app URL** (it ends in `/exec`).
+6. Paste it into `config.js`:
+   ```js
+   SHEET_ENDPOINT: "https://script.google.com/macros/s/XXXX/exec",
+   ```
+7. Commit and push. Send yourself a test application from the live site and check the row arrives.
+
+Good to know:
+
+- If you edit `Code.gs` later, use **Deploy → Manage deployments → Edit → Version: New version** so the URL stays the same.
+- To get an email for each application, set `NOTIFY_EMAIL` at the top of `Code.gs`.
+- The sheet has a **Status** column (starts as `New`) and a **Notes** column for your own tracking.
+- The web app URL is visible to anyone who views the site's source. It can only add rows, never read them. The script caps answer lengths and ignores the hidden spam-trap field, but a determined person could still post junk rows, so skim before you act on one.
+
+## 2. Keep stock up to date
+
+Everything is in `products.js`. No stock numbers are published, only which sizes are out.
+
+- **A size sells out:** add it to that product's `soldOut` list, e.g. `soldOut: ["M", "3XL"]`. It shows as "Sold out" and can't be chosen.
+- **A size is back:** remove it from the list.
+- **Hide a design:** add `hidden: true`.
+- **Add a design:** copy an entry, give it a new `id`, and add photos named `assets/products/<id>-1.webp` and `<id>-2.webp` (800×1000, 4:5). Set `images: 1` if there is only one photo.
+
+To change the pick limits, edit `MIN_PICKS` and `MAX_PICKS` in `config.js`, and the matching two numbers at the top of `Code.gs`.
+
+## 3. Preview on your computer
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+## 4. Hosting and custom domain
+
+The site is served by GitHub Pages from the `main` branch. Every push updates it within a minute or two.
+
+To connect a domain:
+
+1. Repo **Settings → Pages → Custom domain**, enter the domain, Save.
+2. At your domain registrar, add the DNS records GitHub shows: a `CNAME` to `deetschoe.github.io` for a `www` address, or GitHub's four `A` records for a bare domain.
+3. Once the check passes, tick **Enforce HTTPS**.
+
+To take the site offline: **Settings → Pages → Unpublish site**.
