@@ -241,21 +241,24 @@
     var box = $("#countdown");
     var at = CONFIG.DROP_AT ? new Date(CONFIG.DROP_AT).getTime() : NaN;
     if (!box || isNaN(at)) return;
+    // Built once, then only the numbers change every second.
+    var parts = ["days", "hrs", "min", "sec"].map(function (label) {
+      var s = el("span", "cd-unit"), b = el("b", null, "0"), t = document.createTextNode(" " + label);
+      s.appendChild(b); s.appendChild(t); box.appendChild(s);
+      return { b: b, t: t };
+    });
+    function two(n) { return n < 10 ? "0" + n : String(n); }
+    var timer;
     function tick() {
       var ms = at - Date.now();
-      if (ms <= 0) { box.hidden = true; return; }
-      var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
-      box.textContent = "";
-      [[d, d === 1 ? "day" : "days"], [h, "hrs"], [m, "min"]].forEach(function (u) {
-        var s = el("span", "cd-unit");
-        s.appendChild(el("b", null, String(u[0])));
-        s.appendChild(document.createTextNode(" " + u[1]));
-        box.appendChild(s);
-      });
+      if (ms <= 0) { box.hidden = true; clearInterval(timer); return; }
+      var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
+      parts[0].b.textContent = String(d); parts[0].t.nodeValue = d === 1 ? " day" : " days";
+      parts[1].b.textContent = two(h); parts[2].b.textContent = two(m); parts[3].b.textContent = two(sec);
       box.hidden = false;
     }
     tick();
-    setInterval(tick, 30000);
+    timer = setInterval(tick, 1000);
   })();
   renderFeatured();
   renderFilters();

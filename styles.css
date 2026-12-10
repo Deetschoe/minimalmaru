@@ -565,3 +565,38 @@ button.card-tap {
   .support-cta .btn { width: 100%; min-width: 0; }
   .creators-cta-inner .btn { width: 100%; text-align: center; }
 }
+
+/* ---------- personal touches: Pineabur, footer art ---------- */
+
+/* Pineabur looking over the top edge of the dark drop block */
+.soon { position: relative; margin-top: 68px; }
+.soon-peek { position: absolute; right: 28px; bottom: calc(100% - 13px); width: 72px; height: auto; pointer-events: none; }
+
+/* Pineabur with a camera, sitting on the creator program button */
+.cta-buddy { position: relative; }
+.cta-buddy img { position: absolute; right: 14px; bottom: calc(100% + 1px); width: auto; height: 60px; pointer-events: none; }
+
+/* Footer art (Branding/Header.jpg). The top half fades in from the page colour; the bottom melts into the black bar. */
+.site-footer.has-art { --from: 255, 255, 255; border-top: 0; background: #010101; color: #a6a6a6; }
+.site-footer.has-art.from-soft { --from: 246, 246, 244; }
+.footer-art { position: relative; background: rgb(var(--from)); }
+.footer-art img { display: block; width: 100%; height: clamp(220px, 33.4vw, 480px); object-fit: cover; object-position: 72% 100%; }
+.footer-art::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(to bottom, rgb(var(--from)) 0%, rgba(var(--from), .86) 14%, rgba(var(--from), .55) 30%, rgba(var(--from), .22) 46%, rgba(var(--from), 0) 62%),
+    linear-gradient(to top, #010101 0%, rgba(1, 1, 1, 0) 16%);
+}
+.footer-tag { padding-top: 26px; text-align: center; }
+.footer-tag img { display: inline-block; width: 230px; height: auto; }
+.site-footer.has-art a { color: #e6e6e6; }
+.site-footer.has-art .ig, .site-footer.has-art .ig:hover { color: #fff; }
+
+@media (max-width: 700px) {
+  .soon { margin-top: 60px; }
+  .soon-peek { right: 20px; width: 64px; bottom: calc(100% - 12px); }
+  .creators-cta .muted { padding-right: 76px; }
+  .cta-buddy img { height: 56px; }
+  .countdown { gap: 16px; }
+  .footer-tag img { width: 190px; }
+}
