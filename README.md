@@ -67,3 +67,12 @@ To connect a domain:
 3. Once the check passes, tick **Enforce HTTPS**.
 
 To take the site offline: **Settings → Pages → Unpublish site**.
+
+## Home page shop preview
+
+`index.html` is the storefront preview. It shows the current Etsy collection with prices and stock, and every "Buy on Etsy" button opens that product's Etsy listing. Nothing is sold or paid for on this site, and there are no size or design pickers here: buyers choose those on Etsy.
+
+- `catalog.js`: the 25 products (name, price, sale price, stock, description, Etsy link) and the photos featured at the top of the page. Update instructions are at the top of the file. Prices and stock were copied from the Etsy shop on Dec 9, 2026 and do not update themselves.
+- `shop.js`: draws the grid, filters and product pop-up.
+- `assets/shop/`: product photos, taken from the shop's own Etsy listings.
+- `creators.html`: the creator program application (it used to be the home page). Old `/#apply` links redirect to it.

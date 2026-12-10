@@ -16,7 +16,7 @@ var SHEET_NAME = 'Applications';
 // Leave as '' to turn notifications off.
 var NOTIFY_EMAIL = '';
 
-var MIN_PICKS = 2;
+var MIN_PICKS = 1;
 var MAX_PICKS = 4;
 
 var HEADERS = [

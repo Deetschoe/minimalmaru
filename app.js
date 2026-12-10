@@ -8,9 +8,8 @@
   var BY_ID = {};
   PRODUCTS.forEach(function (p) { BY_ID[p.id] = p; });
 
-  // One entry per row in "Your picks". Starts with MIN empty rows.
+  // The designs picked so far: { id, size }.
   var picks = [];
-  for (var i = 0; i < MIN; i++) picks.push({ id: "", size: "" });
 
   var activeFilter = "All";
   // Size chosen on a card before it has been added to the picks.
@@ -76,7 +75,6 @@
     var i = pickIndex(id);
     if (i === -1) return;
     picks.splice(i, 1);
-    while (picks.length < MIN) picks.push({ id: "", size: "" });
   }
 
   function render() {
@@ -139,7 +137,7 @@
           disabled: gone,
           onchange: function (e) {
             var v = e.target.value;
-            if (picked) { picks[idx].size = v; renderRows(); renderCounts(); }
+            if (picked) { if (v) picks[idx].size = v; else e.target.value = picks[idx].size; renderRows(); renderCounts(); }
             else { cardSize[p.id] = v; hint.hidden = true; }
           }
         }, sizeOptions(p, current, "Size"));
@@ -185,102 +183,55 @@
   function renderRows() {
     var box = $("#pick-rows");
     box.textContent = "";
-
-    picks.forEach(function (pick, i) {
+    completePicks().forEach(function (pick) {
       var p = BY_ID[pick.id];
-
-      var designSel = el("select", {
-        class: "select",
-        id: "pick-design-" + i,
-        onchange: function (e) {
-          var np = BY_ID[e.target.value];
-          picks[i] = { id: np ? np.id : "", size: np && isOneSize(np) && available(np).length ? np.sizes[0] : "" };
-          render();
-        }
-      }, [el("option", { value: "", text: "Choose a design" })]);
-
-      categories().forEach(function (c) {
-        var group = el("optgroup", { label: c });
-        PRODUCTS.forEach(function (q) {
-          if (q.category !== c) return;
-          var takenElsewhere = pickIndex(q.id) !== -1 && pickIndex(q.id) !== i;
-          var gone = available(q).length === 0;
-          var o = el("option", {
-            value: q.id,
-            text: q.name + (gone ? " — Sold out" : ""),
-            disabled: takenElsewhere || gone
-          });
-          if (q.id === pick.id) o.selected = true;
-          group.appendChild(o);
-        });
-        designSel.appendChild(group);
-      });
-
-      var sizeSel = el("select", {
-        class: "select",
-        id: "pick-size-" + i,
-        disabled: !p,
-        onchange: function (e) { picks[i].size = e.target.value; renderGrid(); renderCounts(); }
-      }, p ? sizeOptions(p, pick.size, "Choose a size") : [el("option", { value: "", text: "Size" })]);
-
-      var thumb = el("div", { class: "pick-thumb" }, [
-        p ? el("img", { src: imgSrc(p, 1), alt: "", width: "56", height: "70" }) : el("span", { text: String(i + 1) })
-      ]);
-
-      var canRemove = picks.length > MIN || pick.id;
-      var remove = el("button", {
-        type: "button",
-        class: "icon-btn",
-        "aria-label": "Remove pick " + (i + 1),
-        title: "Remove",
-        hidden: !canRemove,
-        text: "×",
-        onclick: function () {
-          if (picks.length > MIN) picks.splice(i, 1);
-          else picks[i] = { id: "", size: "" };
-          render();
-        }
-      });
-
-      box.appendChild(el("div", { class: "pick-row" }, [
-        thumb,
-        el("div", { class: "pick-field" }, [
-          el("label", { for: "pick-design-" + i, text: "Design " + (i + 1) }),
-          designSel
+      box.appendChild(el("div", { class: "pick-summary" }, [
+        el("div", { class: "pick-thumb" }, [el("img", { src: imgSrc(p, 1), alt: "", width: "56", height: "70" })]),
+        el("div", { class: "pick-summary-text" }, [
+          el("strong", { text: p.name }),
+          el("span", { class: "muted", text: isOneSize(p) ? "One size" : "Size " + pick.size })
         ]),
-        el("div", { class: "pick-field pick-size" }, [
-          el("label", { for: "pick-size-" + i, text: "Size" }),
-          sizeSel
-        ]),
-        remove
+        el("button", {
+          type: "button", class: "icon-btn", "aria-label": "Remove " + p.name, title: "Remove", text: "×",
+          onclick: function () { removePick(p.id); delete cardSize[p.id]; render(); applyStep(); }
+        })
       ]));
     });
-
-    $("#add-pick").hidden = picks.length >= MAX;
   }
 
   function renderCounts() {
     var n = completePicks().length;
-    $("#picks-count").textContent = "(" + n + " of " + MIN + "–" + MAX + ")";
-    $("#design-count").textContent = PRODUCTS.length + " designs · pick " + MIN + " to " + MAX;
+    $("#picks-count").textContent = "(" + n + ")";
+    $("#design-count").textContent = PRODUCTS.length + " designs · pick " + (MIN > 1 ? MIN + " to " + MAX : "up to " + MAX);
 
-    var text = n + " picked";
-    if (n < MIN) text += " · choose at least " + MIN;
-    else if (n < MAX) text += " · you can add " + (MAX - n) + " more";
+    var text;
+    if (n === 0) text = "Pick up to " + MAX + " designs";
+    else if (n < MIN) text = n + " picked · choose at least " + MIN;
+    else text = n + " of " + MAX + " picked";
     $("#pickbar-text").textContent = text;
-    updatePickbar();
+    $("#pickbar-cta").disabled = n < MIN;
     if (n >= MIN) setError($("#picks-error"), "");
   }
 
-  // ---------- sticky bar ----------
+  // ---------- two screens: 1 = pick designs, 2 = application ----------
 
-  var applyInView = false;
-  function updatePickbar() {
-    var done = !$("#success").hidden;
-    var hide = done || applyInView || completePicks().length === 0;
-    $("#pickbar").hidden = hide;
-    document.body.classList.toggle("has-pickbar", !hide);
+  function currentStep() {
+    var sent = !$("#success").hidden;
+    return location.hash === "#apply" && (sent || completePicks().length >= MIN) ? 2 : 1;
   }
+  function applyStep(moved) {
+    var step = currentStep();
+    if (step === 1 && location.hash === "#apply") history.replaceState(null, "", location.pathname + location.search);
+    $("#screen-pick").hidden = step !== 1;
+    $("#apply").hidden = step !== 2;
+    $("#pickbar").hidden = step !== 1;
+    document.body.classList.toggle("has-pickbar", step === 1);
+    if (moved) {
+      window.scrollTo(0, 0);
+      if (step === 2) $("#apply-title").focus({ preventScroll: true });
+    }
+  }
+  function updatePickbar() { applyStep(); }
 
   // ---------- validation + submit ----------
 
@@ -325,13 +276,11 @@
 
     // Picks
     var picksError = "";
-    var half = picks.filter(function (k) { return k.id && !k.size; })[0];
     var n = completePicks().length;
-    if (half) picksError = "Choose a size for " + BY_ID[half.id].name + ".";
-    else if (n < MIN) picksError = "Pick at least " + MIN + " designs (you have " + n + ").";
+    if (n < MIN) picksError = "Pick at least " + MIN + " designs (you have " + n + ").";
     else if (n > MAX) picksError = "Pick no more than " + MAX + " designs.";
     setError($("#picks-error"), picksError);
-    if (picksError) firstBad = $("#pick-rows select");
+    if (picksError) firstBad = $("#change-picks");
 
     if (!data.name) bad("name", "Add your name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) bad("email", "Enter a valid email so we can reply.");
@@ -389,7 +338,7 @@
       .catch(function () {
         setError(formError, "That didn't go through. Check your connection and try again. If it keeps failing, message us on Instagram.");
         btn.disabled = false;
-        btn.textContent = "Send application";
+        btn.textContent = "Submit";
       })
       .then(function () { clearTimeout(timer); });
   }
@@ -406,36 +355,27 @@
     var box = $("#success");
     box.hidden = false;
     updatePickbar();
-    box.focus();
-    box.scrollIntoView({ block: "center" });
+    box.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }
 
   // ---------- init ----------
 
   function init() {
-    if (CONFIG.INSTAGRAM_URL) {
-      $("#ig-link").href = CONFIG.INSTAGRAM_URL;
-      $("#ig-link-footer").href = CONFIG.INSTAGRAM_URL;
-    }
+    if (CONFIG.INSTAGRAM_URL) $("#ig-link-footer").href = CONFIG.INSTAGRAM_URL;
     $("#year").textContent = String(new Date().getFullYear());
 
     renderFilters();
     render();
+    applyStep();
 
-    $("#add-pick").addEventListener("click", function () {
-      if (picks.length < MAX) { picks.push({ id: "", size: "" }); render(); }
-      var last = $("#pick-design-" + (picks.length - 1));
-      if (last) last.focus();
+    $("#pickbar-cta").addEventListener("click", function () {
+      if (completePicks().length >= MIN) location.hash = "apply";
     });
+    $("#change-picks").addEventListener("click", function () { location.hash = "designs"; });
+    window.addEventListener("hashchange", function () { applyStep(true); });
 
     $("#apply-form").addEventListener("submit", submit);
-
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        applyInView = entries[0].isIntersecting;
-        updatePickbar();
-      }, { threshold: 0.05 }).observe($("#apply"));
-    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

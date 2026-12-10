@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Minimaru — Creator Program</title>
-  <meta name="description" content="Apply to the Minimaru creator program. Pick 2–4 embroidered pieces, tell us a bit about you, and share a link to something you've made.">
-  <meta property="og:title" content="Minimaru — Creator Program">
-  <meta property="og:description" content="Pick 2–4 embroidered pieces, tell us a bit about you, and share a link to something you've made.">
+  <title>Minimaru — Minimal anime apparel</title>
+  <meta name="description" content="Minimal anime apparel: Japanese-inspired designs with our own embroidered art. Next drop: the restock, December 23 at 3 PM EST.">
+  <meta property="og:title" content="Minimaru — Minimal anime apparel">
+  <meta property="og:description" content="Japanese-inspired designs with our own embroidered art. Next drop: the restock, December 23 at 3 PM EST.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/products/ramen-hoodie-2.webp">
+  <meta property="og:image" content="assets/shop/ramen-hoodie-2.webp">
+  <meta name="color-scheme" content="only light">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <div class="announce">Creator program · applications open</div>
+  <div class="announce">Next drop: the restock · December 23, 3 PM EST</div>
 
   <header class="site-header">
     <div class="wrap header-inner">
@@ -24,9 +25,8 @@
         <span>Minimaru</span>
       </a>
       <nav class="header-nav" aria-label="Main">
-        <a href="#designs">Designs</a>
-        <a href="#apply">Apply</a>
-        <a id="ig-link" href="https://www.instagram.com/minimalmaru/" target="_blank" rel="noopener">Instagram</a>
+        <a href="#shop">Shop</a>
+        <a href="creators.html">Creators</a>
       </nav>
     </div>
   </header>
@@ -34,105 +34,48 @@
   <main>
 
     <section class="intro wrap">
-      <p class="eyebrow">Creator program</p>
-      <h1>Pick your pieces. Show us what you make.</h1>
-      <p class="lede">Minimaru is small embroidered art on hoodies, jackets, shirts and hats. Choose 2–4 designs you'd actually wear, tell us a bit about you, and share a link to something you've made. If it's a fit, we'll email you.</p>
-      <ol class="steps">
-        <li><span>1</span>Pick 2–4 designs and your size</li>
-        <li><span>2</span>Answer three quick questions</li>
-        <li><span>3</span>Share a link to your work</li>
-      </ol>
+      <p class="eyebrow">ミニマル · Est. 2020</p>
+      <h1>Minimal anime apparel.</h1>
+      <p class="lede">Japanese-inspired design with our own embroidered art, on hoodies, jackets, shirts and hats. Browse the collection here, then buy on our Etsy shop.</p>
+      <p class="intro-actions">
+        <a class="btn btn-primary" href="#shop">See the collection</a>
+        <a class="btn" href="https://www.etsy.com/shop/minimalanimeclothes" target="_blank" rel="noopener">Visit our Etsy shop</a>
+      </p>
     </section>
 
-    <section id="designs" class="wrap section">
+    <section class="wrap hero-strip" id="featured" aria-label="Featured pieces"></section>
+
+    <section class="wrap">
+      <div class="soon">
+        <div>
+          <p class="eyebrow">Next drop</p>
+          <h2>The restock.</h2>
+          <p class="muted">Drop will be December 23 at 3 PM EST.</p>
+        </div>
+        <p class="countdown" id="countdown" hidden></p>
+      </div>
+    </section>
+
+    <section id="shop" class="wrap section">
       <div class="section-head">
-        <h2>Designs</h2>
-        <p class="muted" id="design-count"></p>
+        <h2>Current collection</h2>
+        <p class="muted" id="shop-count"></p>
       </div>
-      <div class="filters" id="filters" role="group" aria-label="Filter designs by type"></div>
-      <div class="grid" id="product-grid">
-        <noscript>This page needs JavaScript turned on to show the designs and the application form.</noscript>
+      <div class="filters" id="shop-filters" role="group" aria-label="Filter products by type"></div>
+      <div class="grid" id="shop-grid">
+        <noscript>This page needs JavaScript turned on to show the collection. You can also browse it on <a href="https://www.etsy.com/shop/minimalanimeclothes">our Etsy shop</a>.</noscript>
       </div>
+      <p class="fineprint">Prices and stock are from our Etsy shop and can change. Sizes, designs and checkout are all on Etsy.</p>
     </section>
 
-    <section id="apply" class="section apply">
-      <div class="wrap apply-inner">
-        <div class="section-head">
-          <h2>Apply</h2>
-          <p class="muted">Takes about two minutes.</p>
+    <section class="creators-cta">
+      <div class="wrap creators-cta-inner">
+        <div>
+          <p class="eyebrow">Creator program</p>
+          <h2>Interested in our creator program?</h2>
+          <p class="muted">Answer three quick questions and pick out the designs and sizes you'd like.</p>
         </div>
-
-        <form id="apply-form" novalidate>
-
-          <fieldset class="block">
-            <legend>Your picks <span class="muted" id="picks-count"></span></legend>
-            <p class="hint">Choose 2 to 4 different designs and the size you'd need for each. Sizes we're out of are marked sold out.</p>
-            <div id="pick-rows"></div>
-            <button type="button" class="btn btn-ghost" id="add-pick">+ Add another design</button>
-            <p class="error" id="picks-error" role="alert" hidden></p>
-          </fieldset>
-
-          <fieldset class="block">
-            <legend>About you</legend>
-
-            <div class="row-2">
-              <div class="field">
-                <label for="f-name">Name</label>
-                <input id="f-name" name="name" type="text" autocomplete="name" maxlength="80" required>
-                <p class="error" data-for="name" role="alert" hidden></p>
-              </div>
-              <div class="field">
-                <label for="f-email">Email</label>
-                <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required>
-                <p class="error" data-for="email" role="alert" hidden></p>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="f-location">Where are you based?</label>
-              <input id="f-location" name="location" type="text" maxlength="80" placeholder="e.g. Bay Area, California" required>
-              <p class="hint">Just the general area — city or region is plenty. No street address.</p>
-              <p class="error" data-for="location" role="alert" hidden></p>
-            </div>
-
-            <div class="field">
-              <label for="f-about">What are you into?</label>
-              <textarea id="f-about" name="about" rows="3" maxlength="600" required></textarea>
-              <p class="hint">Shows you watch, things you collect, how you spend a free day. A couple of sentences.</p>
-              <p class="error" data-for="about" role="alert" hidden></p>
-            </div>
-
-            <div class="field">
-              <label for="f-make">What do you like to make or post?</label>
-              <textarea id="f-make" name="make" rows="3" maxlength="600" required></textarea>
-              <p class="hint">Fit checks, edits, vlogs, photos, skits — or what you'd want to try with these pieces.</p>
-              <p class="error" data-for="make" role="alert" hidden></p>
-            </div>
-
-            <div class="field">
-              <label for="f-link">Link to your social or a video you've made</label>
-              <input id="f-link" name="link" type="url" inputmode="url" maxlength="300" placeholder="https://" required>
-              <p class="hint">Instagram, TikTok, YouTube — anything works. No reels yet? Send any video you've shot or edited. It doesn't have to be about clothes.</p>
-              <p class="error" data-for="link" role="alert" hidden></p>
-            </div>
-
-            <!-- Spam trap: real people never see or fill this. -->
-            <div class="hp" aria-hidden="true">
-              <label for="f-website">Leave this empty</label>
-              <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
-            </div>
-          </fieldset>
-
-          <p class="error form-error" id="form-error" role="alert" hidden></p>
-          <button type="submit" class="btn btn-primary btn-wide" id="submit-btn">Send application</button>
-          <p class="fineprint">We only use your details to review your application and reply to you.</p>
-        </form>
-
-        <div id="success" class="success" hidden tabindex="-1">
-          <h3>Application sent.</h3>
-          <p>Thanks, <span id="success-name"></span>. We read every one. If it's a fit, you'll hear from us at <strong id="success-email"></strong>.</p>
-          <ul id="success-picks"></ul>
-        </div>
+        <a class="btn btn-primary" href="creators.html">Apply to the creator program</a>
       </div>
     </section>
 
@@ -141,19 +84,34 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <span>© <span id="year">2026</span> Minimaru Clothing</span>
-      <a id="ig-link-footer" href="https://www.instagram.com/minimalmaru/" target="_blank" rel="noopener">Instagram</a>
+      <span class="footer-links">
+        <a href="https://www.etsy.com/shop/minimalanimeclothes" target="_blank" rel="noopener">Etsy</a>
+        <a class="ig" id="ig-link-footer" href="https://www.instagram.com/minimaruclothing/" target="_blank" rel="noopener" aria-label="Minimaru on Instagram" title="@minimaruclothing"><svg class="ig-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+      </span>
     </div>
   </footer>
 
-  <div class="pickbar" id="pickbar" hidden>
-    <div class="wrap pickbar-inner">
-      <span id="pickbar-text"></span>
-      <a class="btn btn-primary" href="#apply" id="pickbar-cta">Continue</a>
+  <dialog class="pd" id="pd" aria-labelledby="pd-title">
+    <button type="button" class="pd-close" id="pd-close" aria-label="Close">×</button>
+    <div class="pd-inner">
+      <div class="pd-gallery">
+        <div class="pd-main"><img id="pd-img" alt=""></div>
+        <div class="pd-thumbs" id="pd-thumbs"></div>
+      </div>
+      <div class="pd-info">
+        <p class="eyebrow" id="pd-cat"></p>
+        <h2 id="pd-title"></h2>
+        <p class="price price-lg" id="pd-price"></p>
+        <p class="stock" id="pd-stock"></p>
+        <a class="btn btn-primary btn-wide" id="pd-buy" target="_blank" rel="noopener">Buy on Etsy</a>
+        <p class="hint">Opens this item on Etsy. You choose your size or design and pay there.</p>
+        <div class="pd-desc" id="pd-desc"></div>
+      </div>
     </div>
-  </div>
+  </dialog>
 
   <script src="config.js"></script>
-  <script src="products.js"></script>
-  <script src="app.js"></script>
+  <script src="catalog.js"></script>
+  <script src="shop.js"></script>
 </body>
 </html>

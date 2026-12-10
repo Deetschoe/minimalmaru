@@ -1,0 +1,452 @@
+/*
+  Minimaru shop catalog: what the home page shows.
+
+  Source: the live Etsy shop (etsy.com/shop/minimalanimeclothes), checked Dec 9, 2026.
+  Nothing is sold on this site. Every "Buy on Etsy" button opens that product's
+  Etsy listing, where the buyer picks size/design and pays.
+
+  HOW TO UPDATE
+  - Price change:        edit `price` (what the buyer pays now). If it is on sale,
+                         `was` is the crossed-out original price; delete `was` when the sale ends.
+  - Stock:               edit `stock` (units left on Etsy). 25 or fewer shows "Only N left";
+                         0 shows "Sold out".
+  - Hide a product:      add hidden: true
+  - Put on the home hero: add its id to MINIMARU_FEATURED at the bottom.
+  - Add a product:       copy a block, give it a new unique `id`, set `etsy` to the listing
+                         link, and add photos as assets/shop/<id>-1.webp, -2.webp ... (set `images`).
+*/
+
+window.MINIMARU_SHOP = [
+  {
+    id: "ramen-hoodie",
+    name: "Ramen Hoodie Japanese Multicolor Brand",
+    category: "Hoodies & Crewnecks",
+    price: 37.5,
+    stock: 224,
+    images: 4,
+    etsy: "https://www.etsy.com/listing/1866146711/ramen-hoodie-japanese-multicolor-brand",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Clothing Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 50.0
+  },
+  {
+    id: "taiyaki-hoodie",
+    name: "Taiyaki Japanese Multicolor Hoodie",
+    category: "Hoodies & Crewnecks",
+    price: 37.5,
+    stock: 215,
+    images: 3,
+    etsy: "https://www.etsy.com/listing/1851950608/taiyaki-japanese-multicolor-hoodie",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Clothing Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 50.0
+  },
+  {
+    id: "pineabur-green-hoodie",
+    name: "Pineabur Japan Brand Green Hoodie",
+    category: "Hoodies & Crewnecks",
+    price: 33.75,
+    stock: 240,
+    images: 3,
+    etsy: "https://www.etsy.com/listing/1866140447/pineabur-japan-brand-green-hoodie",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Minimaru Clothing Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 45.0
+  },
+  {
+    id: "pineabur-brown-hoodie",
+    name: "Brown Cotton Hoodie: Japanese Anime Style",
+    category: "Hoodies & Crewnecks",
+    price: 29.25,
+    stock: 114,
+    images: 4,
+    etsy: "https://www.etsy.com/listing/1851944290/pineabur-cute-japan-brown-hoodie",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Clothing Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 45.0
+  },
+  {
+    id: "pineapple-brown-hoodie",
+    name: "Pineapple Japanese Brown Hoodie",
+    category: "Hoodies & Crewnecks",
+    price: 26.0,
+    stock: 140,
+    images: 2,
+    etsy: "https://www.etsy.com/listing/1866144535/pineapple-japanese-brown-hoodie",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Clothing Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 40.0
+  },
+  {
+    id: "pineabur-black-crewneck",
+    name: "Pineabur Black Crewneck: Japan Style Cotton Blend Sweatshirt",
+    category: "Hoodies & Crewnecks",
+    price: 26.0,
+    stock: 129,
+    images: 3,
+    etsy: "https://www.etsy.com/listing/1851945792/pineabur-cute-japan-black-crewneck",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Clothing Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 40.0
+  },
+  {
+    id: "kuja-pirate-hoodie",
+    name: "Anime Pirate Hoodie Kuja",
+    category: "Hoodies & Crewnecks",
+    price: 29.25,
+    stock: 147,
+    images: 4,
+    etsy: "https://www.etsy.com/listing/4594012199/anime-pirate-hoodie-kuja",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Minimaru Clothing Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 45.0
+  },
+  {
+    id: "jolyne-cream-hoodie",
+    name: "Anime Joylne, Embroidered Cream Hoodie",
+    category: "Hoodies & Crewnecks",
+    price: 45.0,
+    stock: 17,
+    images: 2,
+    etsy: "https://www.etsy.com/listing/4594027882/anime-embroidered-black-hoodie",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Minimaru Clothing Stickers",
+      "International orders may incur an import fee"
+    ]
+  },
+  {
+    id: "tusk-black-hoodie",
+    name: "Anime Tusk, Embroidered Black Hoodie",
+    category: "Hoodies & Crewnecks",
+    price: 45.0,
+    stock: 24,
+    images: 2,
+    etsy: "https://www.etsy.com/listing/4594028572/anime-tusk-embroidered-black-hoodie",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Minimaru Clothing Stickers",
+      "International orders may incur an import fee"
+    ]
+  },
+  {
+    id: "slayer-black-hoodie",
+    name: "Anime Slayer Embroidered Black Hoodie",
+    category: "Hoodies & Crewnecks",
+    price: 45.0,
+    stock: 11,
+    images: 2,
+    etsy: "https://www.etsy.com/listing/1851893494/uzui-slayer-anime-hoodie",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Minimaru Clothing Stickers",
+      "International orders may incur an import fee"
+    ]
+  },
+  {
+    id: "sp-varsity-jacket",
+    name: "Anime SP Varsity, Embroidered Jacket",
+    category: "Jackets",
+    price: 48.75,
+    stock: 39,
+    images: 4,
+    etsy: "https://www.etsy.com/listing/4594005163/anime-sp-varsity-embroidered-jacket",
+    description: [
+      "Smaller Fit, Recommend to size up. Multi material varsity jacket",
+      "Wool Body with Cotton Ribs, Polyester Lining, Cut and Sew Sleeves, Deep Inner Pockets for premium comfort and style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 75.0
+  },
+  {
+    id: "red-hair-pirate-jacket",
+    name: "Red Hair Pirate Nylon Zip Up Jacket",
+    category: "Jackets",
+    price: 32.5,
+    stock: 113,
+    images: 4,
+    etsy: "https://www.etsy.com/listing/1866082665/one-piece-pirate-red-jacket",
+    description: [
+      "Regular Fit Made with 100% Nylon, Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 50.0
+  },
+  {
+    id: "wano-kimono-jacket",
+    name: "Kimono Design Wano, Zip Up Jacket",
+    category: "Jackets",
+    price: 29.25,
+    stock: 88,
+    images: 3,
+    etsy: "https://www.etsy.com/listing/1851888098/one-piece-pirate-custom-jacket",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 45.0
+  },
+  {
+    id: "doctor-blue-jacket",
+    name: "Anime Doctor Zip Up Blue Jacket",
+    category: "Jackets",
+    price: 37.5,
+    stock: 11,
+    images: 2,
+    etsy: "https://www.etsy.com/listing/1854690282/tony-chopper-blue-jacket",
+    description: [
+      "Regular Fit Made with 100% Nylon, Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 50.0
+  },
+  {
+    id: "blue-button-up",
+    name: "Minimal Anime Blue Button Up Design",
+    category: "Shirts",
+    price: 18.75,
+    stock: 138,
+    images: 2,
+    etsy: "https://www.etsy.com/listing/1851890008/jojos-anime-minimal-blue-button-up",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "International orders may incur an import fee"
+    ],
+    was: 25.0
+  },
+  {
+    id: "grey-button-up",
+    name: "Minimal Anime Grey Button Up Design",
+    category: "Shirts",
+    price: 15.0,
+    stock: 177,
+    images: 3,
+    etsy: "https://www.etsy.com/listing/4594007105/minimal-anime-grey-button-up-design",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "International orders may incur an import fee"
+    ],
+    was: 20.0
+  },
+  {
+    id: "white-button-up",
+    name: "Minimal Anime White Button Up Design",
+    category: "Shirts",
+    price: 15.0,
+    stock: 28,
+    images: 3,
+    etsy: "https://www.etsy.com/listing/1865945711/jojos-anime-minimal-white-button-up",
+    description: [
+      "Regular Fit Made with 80% Cotton and 20% Polyester, Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: [
+      "International orders may incur an import fee"
+    ],
+    was: 20.0
+  },
+  {
+    id: "scared-boy-shirt",
+    name: "Anime Scared Boy Design, Blue Shirt",
+    category: "Shirts",
+    price: 25.0,
+    stock: 3,
+    images: 2,
+    etsy: "https://www.etsy.com/listing/1851739708/anime-scared-boy-design-blue-shirt",
+    description: [
+      "High quality embroidered t-shirt. Feel Relaxed, and Loose Fit to keep you comfortable in the best casual style!",
+      "The model in the photo is 5'7\" wearing a size large"
+    ],
+    notes: []
+  },
+  {
+    id: "pineabur-bear-beanie",
+    name: "Yellow Bear Beanie – Pineabur Acrylic Knit Hat",
+    category: "Headwear",
+    price: 13.0,
+    stock: 89,
+    images: 2,
+    etsy: "https://www.etsy.com/listing/1866073343/cute-bear-beanie-pineabur",
+    description: [
+      "100% Thick Acrylic, Very Soft and Warm, One size fits all for ultimate comfort!"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 20.0
+  },
+  {
+    id: "red-hair-pirates-beanie",
+    name: "Anime Red Hair Pirates Red Beanie",
+    category: "Headwear",
+    price: 13.0,
+    stock: 57,
+    images: 3,
+    etsy: "https://www.etsy.com/listing/1866137981/anime-red-hair-pirates-red-beanie",
+    description: [
+      "100% Thick Acrylic, Very Soft and Warm, One size fits all for ultimate comfort!"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 20.0
+  },
+  {
+    id: "pineabur-bucket-hat",
+    name: "Pineabur Bucket Hat",
+    category: "Headwear",
+    price: 9.75,
+    stock: 71,
+    images: 3,
+    etsy: "https://www.etsy.com/listing/1866077351/pineabur-bucket-hat",
+    description: [
+      "100% Thick Acrylic, Very Soft and Warm, One size fits all for ultimate comfort!"
+    ],
+    notes: [
+      "Every Order Comes with FREE Anime Stickers",
+      "International orders may incur an import fee"
+    ],
+    was: 15.0
+  },
+  {
+    id: "pineabur-plushie",
+    name: "Pineabur Plushie: Super Soft Cuddly Comfort",
+    category: "Goods",
+    price: 5.84,
+    stock: 485,
+    images: 4,
+    etsy: "https://www.etsy.com/listing/1866078707/pineabur-plushie-super-soft-cuddly",
+    description: [
+      "Super Soft Premium Plush Material, Perfect Cuddly Size, High-Quality Stitching for lasting comfort",
+      "14 inches tall by 5 inches wide"
+    ],
+    notes: [],
+    was: 8.99
+  },
+  {
+    id: "pineabur-key-chain",
+    name: "Pineabur Key Chain",
+    category: "Goods",
+    price: 6.5,
+    stock: 50,
+    images: 4,
+    etsy: "https://www.etsy.com/listing/4594031126/pineabur-key-chain",
+    description: [
+      "Premium Keychain"
+    ],
+    notes: [],
+    was: 10.0
+  },
+  {
+    id: "pineabur-air-freshener",
+    name: "Pineabur Air freshener",
+    category: "Goods",
+    price: 5.84,
+    stock: 50,
+    images: 3,
+    etsy: "https://www.etsy.com/listing/4594026278/pineabur-air-freshener",
+    description: [
+      "Premium air freshener, New Car Smell. Lasts for many months up to a year."
+    ],
+    notes: [],
+    was: 8.99
+  },
+  {
+    id: "anime-sticker-slap",
+    name: "Anime Sticker Slap - Waterproof Highquality",
+    category: "Goods",
+    price: 7.5,
+    stock: 575,
+    images: 3,
+    etsy: "https://www.etsy.com/listing/4615154482/anime-sticker-slap-waterproof",
+    description: [
+      "3 x 6 inch sticker slaps - waterproof high quality material"
+    ],
+    notes: [],
+    was: 10.0
+  }
+];
+
+// Photos shown at the top of the home page: [product id, photo number].
+window.MINIMARU_FEATURED = [
+  ["ramen-hoodie", 2],
+  ["pineabur-brown-hoodie", 1],
+  ["sp-varsity-jacket", 1],
+  ["wano-kimono-jacket", 2],
+  ["pineabur-green-hoodie", 2],
+];

@@ -10,8 +10,13 @@
 window.MINIMARU_CONFIG = {
   SHEET_ENDPOINT: "",
 
-  MIN_PICKS: 2,
+  // Creator application: how many designs someone must / may pick.
+  MIN_PICKS: 1,
   MAX_PICKS: 4,
 
-  INSTAGRAM_URL: "https://www.instagram.com/minimalmaru/",
+  // Next drop, used for the countdown on the home page.
+  // December 23, 2026 at 3:00 PM EST (-05:00). The date wording itself is in index.html.
+  DROP_AT: "2026-12-23T15:00:00-05:00",
+
+  INSTAGRAM_URL: "https://www.instagram.com/minimaruclothing/",
 };
