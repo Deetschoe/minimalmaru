@@ -236,7 +236,7 @@
     ["#ig-link-footer"].forEach(function (s) { var a = $(s); if (a) a.href = CONFIG.INSTAGRAM_URL; });
   }
   $("#year").textContent = String(new Date().getFullYear());
-  // Countdown to the next drop (CONFIG.DROP_AT). Hidden once the drop time has passed.
+  // Countdown to CONFIG.DROP_AT. Hidden once that time has passed.
   (function () {
     var box = $("#countdown");
     var at = CONFIG.DROP_AT ? new Date(CONFIG.DROP_AT).getTime() : NaN;

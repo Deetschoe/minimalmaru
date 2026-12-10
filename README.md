@@ -85,6 +85,7 @@ It needs `cwebp` (`brew install webp`) and only redoes photos that changed.
 - `shop.js`: draws the grid, filters and product pop-up.
 - **Series filter:** each product in `catalog.js` has a `series` line (`Pineabur`, `One Piece`, `JoJo's Bizarre Adventure` or `Misc`). The buttons above the grid come from the `MINIMARU_SERIES` list at the bottom of that file; a series with no products is left out. The menu next to the heading filters by product type.
 - `assets/shop/`: product photos, taken from the shop's own Etsy listings.
+- `assets/drop/`: the two preview pictures in the dark "Next drop" block (640px square). Replace the files, or change the two `<img>` lines in `index.html`. The date wording is in `index.html`; the countdown uses `DROP_AT` in `config.js`.
 - `creators.html`: the creator program application (it used to be the home page). Old `/#apply` links redirect to it.
 
 ## Support page

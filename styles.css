@@ -546,3 +546,14 @@ button.card-tap {
   .policy { grid-template-columns: 1fr; }
   .header-nav { gap: 18px; }
 }
+
+/* ---------- home: preview photos in the dark "next" block ---------- */
+
+.soon-pics { display: flex; gap: 8px; flex: 0 0 auto; }
+.soon-pics img { width: 168px; height: 168px; object-fit: cover; background: #2a2a2a; }
+.soon-text { flex: 1 1 200px; }
+@media (max-width: 700px) {
+  .soon { padding: 20px; }
+  .soon-pics { flex: 1 1 100%; }
+  .soon-pics img { flex: 1 1 0; min-width: 0; width: auto; height: auto; aspect-ratio: 1; }
+}
