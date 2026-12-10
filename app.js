@@ -8,12 +8,12 @@
   var BY_ID = {};
   PRODUCTS.forEach(function (p) { BY_ID[p.id] = p; });
 
-  // The designs picked so far: { id, size }.
+  // The designs picked so far: { id, size }. Size is "" until chosen on the size screen.
   var picks = [];
 
   var activeFilter = "All";
-  // Size chosen on a card before it has been added to the picks.
-  var cardSize = {};
+  // Grid cards currently on screen, by product id.
+  var cards = {};
 
   // ---------- helpers ----------
 
@@ -48,42 +48,27 @@
     return -1;
   }
 
-  function sizeOptions(p, selected, placeholder) {
-    var opts = [el("option", { value: "", text: placeholder })];
-    p.sizes.forEach(function (s) {
-      var out = p.soldOut.indexOf(s) !== -1;
-      var o = el("option", { value: s, text: out ? s + " — Sold out" : s, disabled: out });
-      if (s === selected && !out) o.selected = true;
-      opts.push(o);
-    });
-    return opts;
-  }
-
   // ---------- picks state ----------
 
-  function addPick(id, size) {
-    if (pickIndex(id) !== -1) return true;
-    var empty = -1;
-    for (var i = 0; i < picks.length; i++) if (!picks[i].id) { empty = i; break; }
-    if (empty !== -1) picks[empty] = { id: id, size: size };
-    else if (picks.length < MAX) picks.push({ id: id, size: size });
-    else return false;
-    return true;
+  function togglePick(p) {
+    var i = pickIndex(p.id);
+    if (i !== -1) picks.splice(i, 1);
+    else if (picks.length < MAX) picks.push({ id: p.id, size: isOneSize(p) ? p.sizes[0] : "" });
   }
 
   function removePick(id) {
     var i = pickIndex(id);
-    if (i === -1) return;
-    picks.splice(i, 1);
+    if (i !== -1) picks.splice(i, 1);
   }
 
   function render() {
-    renderGrid();
+    syncGrid();
+    renderSizes();
     renderRows();
     renderCounts();
   }
 
-  // ---------- product grid ----------
+  // ---------- screen 1: tap designs ----------
 
   function categories() {
     var seen = [];
@@ -108,77 +93,110 @@
   function renderGrid() {
     var grid = $("#product-grid");
     grid.textContent = "";
-    var full = picks.length >= MAX && picks.every(function (k) { return k.id; });
+    cards = {};
 
     PRODUCTS.forEach(function (p) {
       if (activeFilter !== "All" && p.category !== activeFilter) return;
-      var idx = pickIndex(p.id);
-      var picked = idx !== -1;
-      var avail = available(p);
-      var gone = avail.length === 0;
-      var current = picked ? picks[idx].size : (cardSize[p.id] || (isOneSize(p) && !gone ? p.sizes[0] : ""));
+      var gone = available(p).length === 0;
+      var badge = el("span", { class: "badge badge-picked", text: "✓ Picked", hidden: true });
 
-      var media = el("div", { class: "card-media" }, [
-        el("img", { src: imgSrc(p, 1), alt: p.name, loading: "lazy", width: "800", height: "1000" }),
-        p.images > 1 ? el("img", { class: "alt", src: imgSrc(p, 2), alt: "", loading: "lazy", width: "800", height: "1000" }) : null,
-        gone ? el("span", { class: "badge", text: "Sold out" }) : null,
-        picked ? el("span", { class: "badge badge-picked", text: "Picked" }) : null
+      var card = el("button", {
+        type: "button",
+        class: "card card-tap" + (gone ? " is-gone" : ""),
+        onclick: function () { togglePick(p); render(); }
+      }, [
+        el("span", { class: "card-media" }, [
+          el("img", { src: imgSrc(p, 1), alt: "", loading: "lazy", width: "800", height: "1000" }),
+          p.images > 1 ? el("img", { class: "alt", src: imgSrc(p, 2), alt: "", loading: "lazy", width: "800", height: "1000" }) : null,
+          gone ? el("span", { class: "badge", text: "Sold out" }) : null,
+          badge
+        ]),
+        el("span", { class: "card-body" }, [
+          el("span", { class: "card-title", text: p.name }),
+          el("span", { class: "card-meta", text: sizeSummary(p) })
+        ])
       ]);
 
-      var hint = el("p", { class: "card-hint", role: "alert", hidden: true, text: "Choose a size first" });
+      cards[p.id] = { card: card, badge: badge, gone: gone };
+      grid.appendChild(card);
+    });
+    syncGrid();
+  }
 
-      var sizeControl;
-      if (isOneSize(p)) {
-        sizeControl = el("span", { class: "one-size", text: gone ? "Sold out" : "One size" });
-      } else {
-        sizeControl = el("select", {
-          class: "select",
-          "aria-label": "Size for " + p.name,
-          disabled: gone,
-          onchange: function (e) {
-            var v = e.target.value;
-            if (picked) { if (v) picks[idx].size = v; else e.target.value = picks[idx].size; renderRows(); renderCounts(); }
-            else { cardSize[p.id] = v; hint.hidden = true; }
-          }
-        }, sizeOptions(p, current, "Size"));
-      }
-
-      var btn = el("button", {
-        type: "button",
-        class: "btn " + (picked ? "btn-picked" : "btn-outline"),
-        disabled: gone || (!picked && full),
-        "aria-pressed": picked ? "true" : "false",
-        text: picked ? "Remove" : (gone ? "Sold out" : (full ? MAX + " picked" : "Add")),
-        onclick: function () {
-          if (picked) { removePick(p.id); delete cardSize[p.id]; render(); return; }
-          var size = isOneSize(p) ? p.sizes[0] : (cardSize[p.id] || "");
-          if (!size) { hint.hidden = false; if (sizeControl.focus) sizeControl.focus(); return; }
-          addPick(p.id, size);
-          render();
-        }
-      });
-
-      grid.appendChild(el("article", { class: "card" + (picked ? " is-picked" : "") + (gone ? " is-gone" : "") }, [
-        media,
-        el("div", { class: "card-body" }, [
-          el("h3", { class: "card-title", text: p.name }),
-          el("p", { class: "card-meta", text: sizeSummary(p) }),
-          el("div", { class: "card-actions" }, [sizeControl, btn]),
-          hint
-        ])
-      ]));
+  // Update which cards look picked / can be tapped, without redrawing the photos.
+  function syncGrid() {
+    var full = picks.length >= MAX;
+    Object.keys(cards).forEach(function (id) {
+      var c = cards[id];
+      var picked = pickIndex(id) !== -1;
+      c.card.classList.toggle("is-picked", picked);
+      c.card.setAttribute("aria-pressed", picked ? "true" : "false");
+      c.card.disabled = c.gone || (!picked && full);
+      c.badge.hidden = !picked;
     });
   }
 
   function sizeSummary(p) {
-    if (isOneSize(p)) return p.category;
+    if (isOneSize(p)) return available(p).length ? "One size" : "Sold out";
     var avail = available(p);
     if (avail.length === p.sizes.length) return p.sizes[0] + "–" + p.sizes[p.sizes.length - 1];
     if (avail.length === 0) return "Sold out";
-    return "Only " + avail.join(", ") + " left";
+    return "Sizes: " + avail.join(", ");
   }
 
-  // ---------- "Your picks" rows ----------
+  // ---------- screen 2: a size for each picked design ----------
+
+  function listWords(items) {
+    if (items.length < 2) return items.join("");
+    return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+  }
+
+  function renderSizes() {
+    var box = $("#size-rows");
+    box.textContent = "";
+
+    picks.forEach(function (pick) {
+      var p = BY_ID[pick.id];
+      var main = [el("strong", { text: p.name })];
+
+      if (isOneSize(p)) {
+        main.push(el("p", { class: "size-note", text: "One size, nothing to choose." }));
+      } else {
+        var chips = el("div", { class: "size-chips", role: "radiogroup", "aria-label": "Size for " + p.name });
+        p.sizes.forEach(function (s) {
+          var out = p.soldOut.indexOf(s) !== -1;
+          var input = el("input", {
+            type: "radio", name: "size-" + p.id, value: s, disabled: out,
+            "aria-label": out ? s + ", out of this size" : s,
+            onchange: function () { pick.size = s; setError($("#sizes-error"), ""); renderRows(); }
+          });
+          if (!out && pick.size === s) input.checked = true;
+          chips.appendChild(el("label", { class: "size-chip", title: out ? "Out of this size" : null }, [input, el("span", { text: s })]));
+        });
+        main.push(chips);
+        var outs = p.sizes.filter(function (s) { return p.soldOut.indexOf(s) !== -1; });
+        if (outs.length) main.push(el("p", { class: "size-note", text: "Out of " + listWords(outs) + "." }));
+      }
+
+      box.appendChild(el("div", { class: "size-row", "data-id": p.id }, [
+        el("div", { class: "size-thumb" }, [el("img", { src: imgSrc(p, 1), alt: "", width: "64", height: "80" })]),
+        el("div", { class: "size-row-main" }, main)
+      ]));
+    });
+  }
+
+  function sizesNext() {
+    var missing = picks.filter(function (k) { return !k.size; })[0];
+    if (missing) {
+      setError($("#sizes-error"), "Choose a size for " + BY_ID[missing.id].name + ".");
+      var first = $('.size-row[data-id="' + missing.id + '"] input:not(:disabled)');
+      if (first) first.focus();
+      return;
+    }
+    location.hash = "apply";
+  }
+
+  // ---------- screen 3: picks summary ----------
 
   function renderRows() {
     var box = $("#pick-rows");
@@ -193,42 +211,50 @@
         ]),
         el("button", {
           type: "button", class: "icon-btn", "aria-label": "Remove " + p.name, title: "Remove", text: "×",
-          onclick: function () { removePick(p.id); delete cardSize[p.id]; render(); applyStep(); }
+          onclick: function () { removePick(p.id); render(); applyStep(); }
         })
       ]));
     });
   }
 
   function renderCounts() {
-    var n = completePicks().length;
-    $("#picks-count").textContent = "(" + n + ")";
+    var n = picks.length;
+    $("#picks-count").textContent = "(" + completePicks().length + ")";
     $("#design-count").textContent = PRODUCTS.length + " designs · pick " + (MIN > 1 ? MIN + " to " + MAX : "up to " + MAX);
 
     var text;
-    if (n === 0) text = "Pick up to " + MAX + " designs";
+    if (n === 0) text = "Tap up to " + MAX + " designs";
     else if (n < MIN) text = n + " picked · choose at least " + MIN;
     else text = n + " of " + MAX + " picked";
     $("#pickbar-text").textContent = text;
     $("#pickbar-cta").disabled = n < MIN;
-    if (n >= MIN) setError($("#picks-error"), "");
+    if (completePicks().length >= MIN) setError($("#picks-error"), "");
   }
 
-  // ---------- two screens: 1 = pick designs, 2 = application ----------
+  // ---------- three screens: 1 = designs, 2 = sizes, 3 = application ----------
 
   function currentStep() {
-    var sent = !$("#success").hidden;
-    return location.hash === "#apply" && (sent || completePicks().length >= MIN) ? 2 : 1;
+    if (!$("#success").hidden) return 3;
+    var h = location.hash;
+    if (picks.length < MIN || (h !== "#sizes" && h !== "#apply")) return 1;
+    var sized = picks.every(function (k) { return k.size; });
+    return h === "#apply" && sized ? 3 : 2;
   }
   function applyStep(moved) {
     var step = currentStep();
-    if (step === 1 && location.hash === "#apply") history.replaceState(null, "", location.pathname + location.search);
+    var want = step === 3 ? "#apply" : step === 2 ? "#sizes" : "";
+    if (location.hash !== want && (want || location.hash === "#sizes" || location.hash === "#apply")) {
+      history.replaceState(null, "", location.pathname + location.search + want);
+    }
     $("#screen-pick").hidden = step !== 1;
-    $("#apply").hidden = step !== 2;
+    $("#sizes").hidden = step !== 2;
+    $("#apply").hidden = step !== 3;
     $("#pickbar").hidden = step !== 1;
     document.body.classList.toggle("has-pickbar", step === 1);
     if (moved) {
       window.scrollTo(0, 0);
-      if (step === 2) $("#apply-title").focus({ preventScroll: true });
+      if (step === 2) $("#sizes-title").focus({ preventScroll: true });
+      if (step === 3) $("#apply-title").focus({ preventScroll: true });
     }
   }
   function updatePickbar() { applyStep(); }
@@ -366,13 +392,16 @@
     $("#year").textContent = String(new Date().getFullYear());
 
     renderFilters();
+    renderGrid();
     render();
     applyStep();
 
     $("#pickbar-cta").addEventListener("click", function () {
-      if (completePicks().length >= MIN) location.hash = "apply";
+      if (picks.length >= MIN) location.hash = "sizes";
     });
-    $("#change-picks").addEventListener("click", function () { location.hash = "designs"; });
+    $("#back-to-designs").addEventListener("click", function () { location.hash = "designs"; });
+    $("#sizes-next").addEventListener("click", sizesNext);
+    $("#change-picks").addEventListener("click", function () { location.hash = "sizes"; });
     window.addEventListener("hashchange", function () { applyStep(true); });
 
     $("#apply-form").addEventListener("submit", submit);

@@ -11,7 +11,8 @@
   `name` is what applicants see AND what lands in the Google Sheet.
   Stock snapshot used for this file: Inventory sheet dated Oct 19, 2026.
   Rule used: products with roughly 25+ total units are listed; a size is
-  "sold out" when it has 0 units.
+  listed in `soldOut` when it has fewer than 10 units (so sizes that are
+  running low show as out, the same as sizes with none left).
 */
 
 const SIZES_FULL = ["S", "M", "L", "XL", "2XL", "3XL"];
@@ -40,7 +41,7 @@ window.MINIMARU_PRODUCTS = [
     name: "Pineabur Green Hoodie",
     category: "Hoodies & Crewnecks",
     sizes: SIZES_FULL,
-    soldOut: [],
+    soldOut: ["3XL"],
     images: 2,
   },
   {
@@ -48,7 +49,7 @@ window.MINIMARU_PRODUCTS = [
     name: "Pineabur Brown Hoodie",
     category: "Hoodies & Crewnecks",
     sizes: SIZES_FULL,
-    soldOut: [],
+    soldOut: ["3XL"],
     images: 2,
   },
   {
@@ -72,7 +73,7 @@ window.MINIMARU_PRODUCTS = [
     name: "Pineabur Black Crewneck",
     category: "Hoodies & Crewnecks",
     sizes: SIZES_FULL,
-    soldOut: [],
+    soldOut: ["S"],
     images: 2,
   },
   {
@@ -80,7 +81,7 @@ window.MINIMARU_PRODUCTS = [
     name: "Tusk Embroidered Black Hoodie",
     category: "Hoodies & Crewnecks",
     sizes: SIZES_FULL,
-    soldOut: ["M", "2XL", "3XL"],
+    soldOut: ["S", "M", "XL", "2XL", "3XL"],
     images: 1,
   },
   {
@@ -88,7 +89,7 @@ window.MINIMARU_PRODUCTS = [
     name: "Joylne Embroidered Cream Hoodie",
     category: "Hoodies & Crewnecks",
     sizes: SIZES_FULL,
-    soldOut: ["M", "XL", "2XL"],
+    soldOut: ["S", "M", "XL", "2XL", "3XL"],
     images: 2,
   },
 
@@ -114,7 +115,7 @@ window.MINIMARU_PRODUCTS = [
     name: "SP Varsity Embroidered Jacket",
     category: "Jackets",
     sizes: SIZES_FULL,
-    soldOut: ["L", "2XL", "3XL"],
+    soldOut: ["M", "L", "2XL", "3XL"],
     images: 2,
   },
 
@@ -124,7 +125,7 @@ window.MINIMARU_PRODUCTS = [
     name: "Minimal Blue Button Up",
     category: "Button Ups",
     sizes: SIZES_FULL,
-    soldOut: ["3XL"],
+    soldOut: ["S", "3XL"],
     images: 2,
   },
   {
@@ -132,7 +133,7 @@ window.MINIMARU_PRODUCTS = [
     name: "Minimal Grey Button Up",
     category: "Button Ups",
     sizes: SIZES_FULL,
-    soldOut: ["3XL"],
+    soldOut: ["S", "3XL"],
     images: 2,
   },
   {

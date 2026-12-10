@@ -1,6 +1,6 @@
 # Minimaru — Creator Program site
 
-A one-page site where creators pick 2–4 designs with sizes, answer a few questions, and share a link to their work. Each application lands as a row in a Google Sheet.
+A site where creators tap up to 4 designs, choose a size for each on the next screen, answer a few questions, and share a link to their work. Each application lands as a row in a Google Sheet.
 
 Plain HTML, CSS and JavaScript. No build step, nothing to install.
 
@@ -41,7 +41,7 @@ Good to know:
 
 Everything is in `products.js`. No stock numbers are published, only which sizes are out.
 
-- **A size sells out:** add it to that product's `soldOut` list, e.g. `soldOut: ["M", "3XL"]`. It shows as "Sold out" and can't be chosen.
+- **A size sells out:** add it to that product's `soldOut` list, e.g. `soldOut: ["M", "3XL"]`. It shows crossed out with "Out of M and 3XL" and can't be chosen. Sizes that are running low (fewer than 10 units) are listed here too, so they show as out.
 - **A size is back:** remove it from the list.
 - **Hide a design:** add `hidden: true`.
 - **Add a design:** copy an entry, give it a new `id`, and add photos named `assets/products/<id>-1.webp` and `<id>-2.webp` (800×1000, 4:5). Set `images: 1` if there is only one photo.

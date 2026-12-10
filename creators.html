@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minimaru — Creator Program</title>
-  <meta name="description" content="Apply to the Minimaru creator program. Pick up to 4 designs and your sizes, then answer three quick questions.">
+  <meta name="description" content="Apply to the Minimaru creator program. Pick up to 4 designs, choose your sizes, then answer three quick questions.">
   <meta property="og:title" content="Minimaru — Creator Program">
-  <meta property="og:description" content="Pick up to 4 designs and your sizes, then answer three quick questions.">
+  <meta property="og:description" content="Pick up to 4 designs, choose your sizes, then answer three quick questions.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/products/ramen-hoodie-2.webp">
   <meta name="color-scheme" content="only light">
@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&amp;text=Minimaru.shop&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru.shop&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -37,9 +37,9 @@
 
     <div id="screen-pick">
     <section class="intro wrap">
-      <p class="eyebrow">Creator program · Step 1 of 2</p>
+      <p class="eyebrow">Creator program · Step 1 of 3</p>
       <h1>Pick your favorite designs.</h1>
-      <p class="lede">Choose up to 4 designs and the size you'd need for your content. When you're done, answer three quick questions and submit.</p>
+      <p class="lede">Tap the designs you'd want for your content, up to 4. Next we'll ask your size, then three quick questions.</p>
     </section>
 
     <section id="designs" class="wrap section">
@@ -54,12 +54,27 @@
     </section>
     </div>
 
-    <section id="apply" class="section apply" hidden>
+    <section id="sizes" class="section apply" hidden>
       <div class="wrap apply-inner">
-        <button type="button" class="back-link" id="change-picks">← Back to designs</button>
+        <button type="button" class="back-link" id="back-to-designs">← Back to designs</button>
         <div class="section-head">
           <div>
-            <p class="eyebrow">Creator program · Step 2 of 2</p>
+            <p class="eyebrow">Creator program · Step 2 of 3</p>
+            <h2 id="sizes-title" tabindex="-1">Choose your sizes</h2>
+          </div>
+        </div>
+        <div class="block" id="size-rows"></div>
+        <p class="error form-error" id="sizes-error" role="alert" hidden></p>
+        <button type="button" class="btn btn-primary btn-wide" id="sizes-next">Next</button>
+      </div>
+    </section>
+
+    <section id="apply" class="section apply" hidden>
+      <div class="wrap apply-inner">
+        <button type="button" class="back-link" id="change-picks">← Back to sizes</button>
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Creator program · Step 3 of 3</p>
             <h2 id="apply-title" tabindex="-1">Your application</h2>
           </div>
           <p class="muted">Takes about two minutes.</p>
@@ -149,7 +164,7 @@
   <div class="pickbar" id="pickbar">
     <div class="wrap pickbar-inner">
       <span id="pickbar-text"></span>
-      <button type="button" class="btn btn-primary" id="pickbar-cta">Done picking designs</button>
+      <button type="button" class="btn btn-primary" id="pickbar-cta">Next</button>
     </div>
   </div>
 
