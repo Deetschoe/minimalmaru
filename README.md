@@ -125,7 +125,7 @@ It needs `cwebp` (`brew install webp`) and only redoes photos that changed.
 - **Sign-up pop-up** (the `pop` dialog at the bottom of `index.html`): the same offer, shown once, about 2.5 seconds after a visitor reaches the product grid. Closing it or signing up is remembered in that browser, so it does not come back. It only runs once the sheet is connected (see section 1). To see it again while testing, use a private window.
 - **Creator program block** (the `creators` section, after the sign-up block): a photo and an "Apply now" button to `creators.html`. The creator program is not in the header.
 - **Reviews** (the `reviews` section, near the bottom, kept small on purpose): three real Etsy reviews, copied word for word, with first names only. The heading ("5.0 from 137 reviews on Etsy") was read off the Etsy shop page on Dec 10, 2026 and does not update itself. Only use numbers Etsy actually shows. The line under the reviews about the previous Shopify store (1,000+ five-star reviews, 30,000+ orders) is the owner's own figure.
-- **Photos of people** (`assets/brand/crew-photo.webp`, `signup-photo.webp`, `popup-photo.webp`): real photos from the brand's own shoots. Nothing a visitor sees on this site may be AI-generated. Use existing real photos.
+- **Photos of people** (`assets/brand/crew-photo.webp`, `popup-photo.webp`) and the sign-up block photo (`signup-photo.webp`, the Pineabur air freshener in a car): real photos from the brand's own shoots. Nothing a visitor sees on this site may be AI-generated. Use existing real photos.
 
 ## Creator program page and its share link
 

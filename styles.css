@@ -713,7 +713,7 @@ button.card-tap {
 .feature-inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: center; }
 .feature-inner.photo-first { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .feature-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; max-height: 460px; object-fit: cover; object-position: 50% 18%; background: #e9e9e6; }
-#crew .feature-photo { object-position: 50% 0; }
+#crew .feature-photo { object-position: 50% 50%; }
 .feature-text { max-width: 480px; }
 .feature h2 { margin-bottom: 10px; font-size: clamp(24px, 3.2vw, 32px); line-height: 1.15; }
 .feature-copy { margin: 0 0 20px; color: #3a3a3a; }
