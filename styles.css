@@ -347,6 +347,8 @@ body.has-pickbar .site-footer { padding-bottom: 72px; }
 .price-lg { font-size: 20px; margin: 10px 0 4px; }
 .price-lg .price-off { font-size: 13px; }
 
+.support-cta { border-top: 1px solid var(--line); padding: 40px 0; text-align: center; }
+.support-cta .btn { min-width: 280px; }
 .creators-cta { background: var(--soft); border-top: 1px solid var(--line); }
 .creators-cta-inner {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px;
@@ -556,4 +558,10 @@ button.card-tap {
   .soon { padding: 20px; }
   .soon-pics { flex: 1 1 100%; }
   .soon-pics img { flex: 1 1 0; min-width: 0; width: auto; height: auto; aspect-ratio: 1; }
+}
+
+@media (max-width: 700px) {
+  .support-cta { padding: 28px 0; }
+  .support-cta .btn { width: 100%; min-width: 0; }
+  .creators-cta-inner .btn { width: 100%; text-align: center; }
 }

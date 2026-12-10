@@ -85,12 +85,14 @@ It needs `cwebp` (`brew install webp`) and only redoes photos that changed.
 - `shop.js`: draws the grid, filters and product pop-up.
 - **Series filter:** each product in `catalog.js` has a `series` line (`Pineabur`, `One Piece`, `JoJo's Bizarre Adventure` or `Misc`). The buttons above the grid come from the `MINIMARU_SERIES` list at the bottom of that file; a series with no products is left out. The menu next to the heading filters by product type.
 - `assets/shop/`: product photos, taken from the shop's own Etsy listings.
-- `assets/drop/`: the two preview pictures in the dark "Next drop" block (640px square). Replace the files, or change the two `<img>` lines in `index.html`. The date wording is in `index.html`; the countdown uses `DROP_AT` in `config.js`.
+- `assets/drop/`: the two blurred teaser pictures in the dark "Next drop" block (`teaser-left.webp`, `teaser-right.webp`, 640px square). The blur is saved into the files themselves, so the sharp design is never on the site. To make a new one from a sharp picture: `magick sharp.png -resize 640x640^ -gravity center -extent 640x640 -gaussian-blur 0x12 out.png && cwebp -q 70 out.png -o assets/drop/teaser-left.webp` (needs ImageMagick and cwebp). The date wording is in `index.html`; the countdown uses `DROP_AT` in `config.js`.
 - `creators.html`: the creator program application (it used to be the home page). Old `/#apply` links redirect to it.
 
 ## Support page
 
 `support/index.html` is the page at <https://www.minimaru.shop/support>. All of its wording is in that one file.
+
+The header on every page only says "Shop". People reach support from the "Need Support? Tap Here." button at the bottom of the home page (the `support-cta` section in `index.html`), with the creator program block right under it.
 
 - **Return and swap rules:** size swaps and returns within 14 days of delivery, damaged or wrong items within 7 days. If you change these, change your Etsy shop policy to match, since orders are placed on Etsy.
 - **Support email:** appears three times in the file (two buttons and the line under them). Change all three together.

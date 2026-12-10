@@ -33,8 +33,6 @@
       </a>
       <nav class="header-nav" aria-label="Main">
         <a href="#shop">Shop</a>
-        <a href="creators.html">Creators</a>
-        <a href="support/">Support</a>
       </nav>
     </div>
   </header>
@@ -55,12 +53,13 @@
 
     <section class="wrap">
       <div class="soon">
-        <!-- Preview photos of what's coming. Swap the two files in assets/drop/ to change them. -->
-        <div class="soon-pics">
-          <img src="assets/drop/nikyu-kuma-front.webp" alt="Olive quarter-zip sweatshirt with a tan patch on the chest and tan elbow patches" width="640" height="640" loading="lazy" decoding="async">
-          <img src="assets/drop/nikyu-kuma-closeup.webp" alt="Close-up of the tan chest patch with Japanese lettering stitched under it" width="640" height="640" loading="lazy" decoding="async">
-        </div>
-        <div class="soon-text">
+        <!-- Blurred teasers of what's coming. The blur is part of the picture files, so nobody can un-blur them.
+           To change them, see "assets/drop/" in the README. -->
+      <div class="soon-pics" aria-hidden="true">
+        <img src="assets/drop/teaser-left.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
+        <img src="assets/drop/teaser-right.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
+      </div>
+      <div class="soon-text">
           <p class="eyebrow">Next drop</p>
           <h2>The restock.</h2>
           <p class="muted">December 23 at 3 PM EST.</p>
@@ -82,6 +81,12 @@
         <noscript>This page needs JavaScript turned on to show the collection. You can also browse it on <a href="https://www.etsy.com/shop/minimalanimeclothes">our Etsy shop</a>.</noscript>
       </div>
       <p class="fineprint">Prices and stock are from our Etsy shop and can change. Sizes, designs and checkout are all on Etsy.</p>
+    </section>
+
+    <section class="support-cta">
+      <div class="wrap">
+        <a class="btn btn-primary" href="support/">Need Support? Tap Here.</a>
+      </div>
     </section>
 
     <section class="creators-cta">
