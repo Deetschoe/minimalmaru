@@ -165,7 +165,7 @@
       // Spam trap: real people never see or fill this field.
       if (form.elements.website.value) { joined(); return; }
       if (!CONFIG.SHEET_ENDPOINT) {
-        say("Sign-ups open soon. ", true);
+        say("Sign-ups open soon. ");
         var ig = document.createElement("a");
         ig.href = CONFIG.INSTAGRAM_URL || "https://www.instagram.com/minimaruclothing/";
         ig.target = "_blank"; ig.rel = "noopener"; ig.textContent = "Follow us on Instagram";

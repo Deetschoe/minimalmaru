@@ -143,7 +143,7 @@ It needs `cwebp` (`brew install webp`) and only redoes photos that changed.
 
 The header on every page has "Shop", a "Collections" menu and a search icon. People reach support from the line at the bottom of the home page (the `support-cta` section in `index.html`).
 
-- **Swap or return form:** the "Start a swap or return" button opens a short form (email, order number, what they need, details). It goes to the **Requests** tab of the sheet. If the sheet is not connected, or the send fails, it opens an email to the support address with the same details filled in, so no request is lost.
+- **Swap or return form:** the "Start a swap or return" button opens a short form (email, order number, purchase date, what they need, whether they can drop the parcel off within 24 hours of getting the return label, details). It goes to the **Requests** tab of the sheet; the purchase date and the drop-off answer are the first two lines of the **Details** cell. If the sheet is not connected, or the send fails, it opens an email to the support address with the same details filled in, so no request is lost.
 - **Return and swap rules:** size swaps and returns within 14 days of delivery, damaged or wrong items within 7 days. If you change these, change your Etsy shop policy to match, since orders are placed on Etsy.
 - **Support email:** appears four times in the file: two buttons, the line under them, and `MAIL` in the script at the bottom (used when the form falls back to email). Change all four together.
 - The Instagram button follows `INSTAGRAM_URL` in `config.js`.

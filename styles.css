@@ -383,7 +383,7 @@ body.has-pickbar .site-footer { padding-bottom: 72px; }
 .pd {
   width: min(960px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
   padding: 0; border: 0; border-radius: var(--radius);
-  color: var(--ink); background: #fff; overflow: auto;
+  color: var(--ink); background: #fff; overflow: auto; overscroll-behavior: contain;
 }
 .pd::backdrop { background: rgba(0, 0, 0, .55); }
 .pd-close {
@@ -394,7 +394,7 @@ body.has-pickbar .site-footer { padding-bottom: 72px; }
 .pd-inner { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; padding: 24px; clear: both; }
 .pd-main { aspect-ratio: 3 / 4; background: var(--soft); }
 .pd-main img { width: 100%; height: 100%; object-fit: contain; }
-.pd-thumbs { display: flex; gap: 8px; margin-top: 8px; }
+.pd-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .pd-thumb { flex: 0 0 64px; height: 80px; padding: 0; border: 1px solid var(--line); background: var(--soft); cursor: pointer; opacity: .7; }
 .pd-thumb.is-active { border-color: var(--ink); opacity: 1; }
 .pd-thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -407,7 +407,7 @@ body.has-pickbar .site-footer { padding-bottom: 72px; }
 .pd-desc p { margin: 0 0 10px; }
 .pd-desc ul { margin: 0; padding-left: 18px; }
 @media (max-width: 720px) {
-  .pd-inner { grid-template-columns: 1fr; gap: 18px; padding: 14px; }
+  .pd-inner { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 14px; }
   .pd-close { margin-bottom: -44px; }
   .pd-main { aspect-ratio: auto; height: min(46dvh, 125vw); }
 }
@@ -494,6 +494,7 @@ button.card-tap {
 .hero-strip { min-height: calc((min(100vw, var(--wrap)) - 40px - 48px) / 4); }
 @media (max-width: 800px) { .hero-strip { min-height: calc((100vw - 40px) * .775 + 6px); } }
 #shop-grid, #product-grid { min-height: 70vh; }
+#shop-grid noscript, #product-grid noscript { grid-column: 1 / -1; }
 .filters:empty { min-height: 36px; }
 @media (max-width: 700px) { .filters:empty { min-height: 44px; } }
 
@@ -732,7 +733,7 @@ button.card-tap {
 .pop {
   width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
   padding: 0; border: 0; border-radius: 6px;
-  color: var(--ink); background: #fff; overflow: auto;
+  color: var(--ink); background: #fff; overflow: auto; overscroll-behavior: contain;
 }
 .pop[open] { animation: pop-in .22s ease; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(10px); } }
