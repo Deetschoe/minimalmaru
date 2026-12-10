@@ -55,10 +55,9 @@
       var a = el("a", "hero-tile");
       a.href = "#p=" + p.id;
       var im = el("img");
-      // Only the first two tiles are on screen on a phone; the rest load when scrolled to.
+      // These are the first thing on the page, so they load right away; the top two first.
       im.alt = p.name; im.decoding = "async";
-      im.loading = i < 2 ? "eager" : "lazy";
-      if (i === 0) im.setAttribute("fetchpriority", "high");
+      if (i < 2) im.setAttribute("fetchpriority", "high");
       useThumb(im, p, f[1] || 1);
       a.appendChild(im);
       a.appendChild(el("span", "hero-cap", p.name));
@@ -130,8 +129,8 @@
     box.hidden = false;
   }
 
-  // ---------- email sign-up: the pop-up and the section near the bottom ----------
-  // Both forms send { type: "signup", email } to CONFIG.SHEET_ENDPOINT (google-apps-script/Code.gs).
+  // ---------- email sign-up: the drop card, the section near the bottom, and the pop-up ----------
+  // All three forms send { type: "signup", email } to CONFIG.SHEET_ENDPOINT (google-apps-script/Code.gs).
   var CREW_KEY = "minimaru-crew";     // set once this browser has signed up
   var POPUP_KEY = "minimaru-popup";   // set once the pop-up has been closed
   var crewJoined = [];
@@ -195,16 +194,62 @@
     });
   }
   function initCrew() {
+    crewForm($("#drop-form"));
     crewForm($("#crew-form"));
     crewForm($("#pop-form"));
     if (stored(CREW_KEY)) crewJoined.forEach(function (fn) { fn(); });
-    // Once the drop time has passed, the bottom section stops promising a code for it.
-    if (!dropAhead()) {
-      var t = $("#crew-title"), c = $("#crew-copy"), eb = $("#crew-eyebrow");
-      if (t) t.textContent = "Join the crew.";
-      if (c) c.textContent = "First look at new pieces and early word on drops.";
-      if (eb) eb.hidden = true;
+    // Once the drop has opened, the drop card stops saying "this drop".
+    var pitch = $("#drop-pitch");
+    if (pitch && !dropAhead()) {
+      pitch.textContent = "Get a 15% discount code.";
+      if ($("#drop-gone")) $("#drop-gone").hidden = true;
     }
+  }
+
+  // ---------- Pineabur on hover: the drop card one blinks, the creator one turns to look ----------
+  // Each plays once, then rests for 10 seconds, so a second hover a bit later gets a "wait, what?".
+  function initBuddies() {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    function playOnce(trigger, target, pick) {
+      if (!trigger || !target) return;
+      var resting = false;
+      trigger.addEventListener("pointerenter", function (e) {
+        if (resting || e.pointerType === "touch") return;
+        resting = true;
+        var cls = pick ? pick(e) : "is-playing";
+        target.classList.add(cls);
+        setTimeout(function () { target.classList.remove(cls); }, 1600);
+        setTimeout(function () { resting = false; }, 10000);
+      });
+    }
+    playOnce($("#peek"), $("#peek"));
+    var cta = $(".cta-buddy"), cam = cta && cta.querySelector("img");
+    // He starts out facing left: he looks over, faces the cursor, then turns back.
+    playOnce(cta, cam, function (e) {
+      var r = cam.getBoundingClientRect();
+      return e.clientX > r.left + r.width / 2 ? "look-right" : "look-left";
+    });
+  }
+
+  // ---------- calendar reminder: tap the drop line in the bar at the top ----------
+  // A Google Calendar event for DROP_AT, an hour long, named from the button's data-name.
+  function initCalendar() {
+    var btn = $("#drop-date"), box = $("#drop-cal"), link = $("#drop-cal-google");
+    var at = CONFIG.DROP_AT ? new Date(CONFIG.DROP_AT) : null;
+    if (!btn || !box || !link) return;
+    if (!at || isNaN(at) || !dropAhead()) { btn.disabled = true; if (btn.querySelector("svg")) btn.querySelector("svg").remove(); return; }
+    function utc(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+    var title = btn.getAttribute("data-name") || "Drop";
+    link.href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      "&text=" + encodeURIComponent("Minimaru " + title) +
+      "&dates=" + utc(at) + "/" + utc(new Date(at.getTime() + 36e5)) +
+      "&details=" + encodeURIComponent("The Minimaru " + title + " opens now at https://www.minimaru.shop") +
+      "&location=" + encodeURIComponent("https://www.minimaru.shop");
+    function show(open) { box.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false"); }
+    btn.addEventListener("click", function () { show(box.hidden); });
+    link.addEventListener("click", function () { show(false); });
+    document.addEventListener("click", function (e) { if (!box.hidden && !box.contains(e.target) && !btn.contains(e.target)) show(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) { show(false); btn.focus(); } });
   }
 
   // The pop-up: opens once, about 2.5 seconds after the product grid scrolls into view.
@@ -212,7 +257,7 @@
   function initPopup() {
     var pop = $("#pop"), grid = $("#shop-grid");
     if (!pop || !pop.showModal || !grid || !window.IntersectionObserver) return;
-    if (!dropAhead() || stored(POPUP_KEY) || stored(CREW_KEY)) return;
+    if (stored(POPUP_KEY) || stored(CREW_KEY)) return;
     // No pop-up until the Google Sheet is connected: it would offer a code and then turn the email away.
     // To look at it before then, open the site with ?popup at the end of the address.
     if (!CONFIG.SHEET_ENDPOINT && !/[?&]popup\b/.test(location.search)) return;
@@ -360,6 +405,7 @@
     var grid = $("#shop-grid");
     grid.textContent = "";
     var shown = ITEMS.filter(matches);
+    var note = $("#pineabur-note"); if (note) note.hidden = activeSeries !== "Pineabur";
     shown = shown.filter(function (p) { return !goesLast(p); }).concat(shown.filter(goesLast));
     shown.forEach(function (p, i) {
       var a = el("a", "card shop-card" + (p.stock <= 0 ? " is-gone" : ""));
@@ -510,7 +556,7 @@
 
   // ---------- init ----------
   if (CONFIG.INSTAGRAM_URL) {
-    ["#ig-link-footer"].forEach(function (s) { var a = $(s); if (a) a.href = CONFIG.INSTAGRAM_URL; });
+    ["#ig-link-footer", ".crew-ig"].forEach(function (s) { var a = $(s); if (a) a.href = CONFIG.INSTAGRAM_URL; });
   }
   $("#year").textContent = String(new Date().getFullYear());
   // Countdown to CONFIG.DROP_AT. Hidden once that time has passed.
@@ -544,6 +590,8 @@
   renderSlaps();
   initSearch();
   initCrew();
+  initCalendar();
+  initBuddies();
   initPopup();
   route();
 })();

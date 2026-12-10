@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minimaru — Minimal anime apparel</title>
-  <meta name="description" content="Minimal anime apparel: Japanese-inspired designs with our own embroidered art. The JJBA + OP drop lands December 23 at 3 PM EST.">
+  <meta name="description" content="Minimal anime apparel: Japanese-inspired designs with our own embroidered art. Drop v1 lands December 23 at 3 PM EST.">
   <meta property="og:title" content="Minimaru — Minimal anime apparel">
-  <meta property="og:description" content="Japanese-inspired designs with our own embroidered art. The JJBA + OP drop lands December 23 at 3 PM EST.">
+  <meta property="og:description" content="Japanese-inspired designs with our own embroidered art. Drop v1 lands December 23 at 3 PM EST.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.minimaru.shop/">
-  <meta property="og:image" content="https://www.minimaru.shop/assets/shop/ramen-hoodie-2.webp">
+  <meta property="og:image" content="https://www.minimaru.shop/assets/shop/ramen-hoodie-1.webp">
   <link rel="canonical" href="https://www.minimaru.shop/">
   <meta name="color-scheme" content="only light">
   <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -19,13 +19,19 @@
   <!-- Wordmark font: loaded without holding up the first paint. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap"></noscript>
-  <link rel="stylesheet" href="styles.css">
-  <!-- First featured photo (first entry of MINIMARU_FEATURED in catalog.js), fetched early so the page paints fast. -->
-  <link rel="preload" as="image" href="assets/shop/sm/ramen-hoodie-2.webp" fetchpriority="high">
+  <link rel="stylesheet" href="styles.css?v=20261210j">
 </head>
 <body>
 
-  <div class="announce">JJBA + OP · December 23, 3 PM EST</div>
+  <!-- Tapping the bar offers a Google Calendar reminder for the drop (made from DROP_AT in config.js; the event is
+       named after data-name). -->
+  <div class="announce">
+    <button type="button" class="drop-date" id="drop-date" data-name="Drop v1" aria-expanded="false" aria-controls="drop-cal">Drop v1 · December 23, 3 PM EST <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
+    <div class="drop-cal" id="drop-cal" hidden>
+      <p>Set a reminder on your calendar?</p>
+      <a class="btn btn-primary" id="drop-cal-google" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener">Add to Google Calendar</a>
+    </div>
+  </div>
 
   <header class="site-header">
     <div class="wrap header-inner">
@@ -54,33 +60,38 @@
 
   <main>
 
-    <section class="intro wrap">
-      <p class="eyebrow">ミニマル · Est. 2020</p>
-      <h1>Minimal anime apparel.</h1>
-      <p class="lede">Japanese-inspired design with our own embroidered art.</p>
-      <p class="intro-actions">
-        <a class="btn btn-primary" href="#shop">See the collection</a>
-        <a class="btn" href="https://www.etsy.com/shop/minimalanimeclothes" target="_blank" rel="noopener">Visit our Etsy shop</a>
-      </p>
-    </section>
-
-    <section class="wrap hero-strip" id="featured" aria-label="Featured pieces"></section>
-
-    <section class="wrap">
-      <div class="soon">
-      <img class="soon-peek" src="assets/brand/pineabur-peek.webp" alt="" width="260" height="278" loading="lazy" decoding="async">
-        <!-- Blurred teasers of what's coming. The blur is part of the picture files, so nobody can un-blur them.
-           To change them, see "assets/drop/" in the README. -->
-      <div class="soon-pics" aria-hidden="true">
-        <img src="assets/drop/teaser-left.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
-        <img src="assets/drop/teaser-right.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
+    <!-- Hero: four real photos, the intro, and the next drop (countdown, calendar reminder, email sign-up).
+         Next drop? Change its name here and in the announcement bar at the top (text and data-name), and DROP_AT in config.js. -->
+    <section class="hero wrap">
+      <!-- Four favorites, filled in by shop.js from MINIMARU_FEATURED in catalog.js. -->
+      <div class="hero-grid" id="featured" aria-label="Favorites"></div>
+      <div class="hero-text">
+        <h1>Minimal anime apparel.</h1>
+        <p class="lede">Japanese-inspired design with our own embroidered art.</p>
+        <p class="intro-actions">
+          <a class="btn btn-primary" href="#shop">See the collection</a>
+        </p>
       </div>
-      <div class="soon-text">
-        <h2>JJBA + OP drop.</h2>
-        <p class="muted">December 23 at 3 PM EST.</p>
-        <p class="muted soon-note">Pre-orders stay open for 2 weeks, then close so production can begin. Get any two clothing pieces and shipping is free.</p>
-      </div>
-      <p class="countdown" id="countdown" hidden></p>
+      <div class="soon" id="drop">
+        <!-- Pineabur blinks and wiggles on hover (once every 10 s). The blink frame is the same drawing with the eyes
+             closed, edited by hand from the original: no AI art. -->
+        <span class="soon-peek" id="peek" title="Pineabur is our little mascot: a pineapple bear and huge anime fan, inspired by the ramen shops of Japan. He only eats his ramen with pineapple in it.">
+          <img src="assets/brand/pineabur-peek.webp" alt="" width="260" height="278" decoding="async">
+          <img class="peek-blink" src="assets/brand/pineabur-peek-blink.webp" alt="" width="260" height="278" decoding="async">
+        </span>
+        <h2 id="drop-title">Drop v1 is dropping.</h2>
+        <p class="drop-fine">One Piece and JJBA inspired designs.</p>
+        <p class="countdown" id="countdown" hidden></p>
+        <p class="drop-pitch" id="drop-pitch">Get <strong>15% off</strong> the drop.</p>
+        <p class="drop-gone" id="drop-gone">Once the drop starts, the code is gone.</p>
+        <form class="crew-form" id="drop-form" data-msg="drop-msg" novalidate>
+          <label class="sr-only" for="drop-email">Your email</label>
+          <input id="drop-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Your email" maxlength="120" aria-describedby="drop-msg" required>
+          <div class="hp" aria-hidden="true"><label for="drop-website">Leave this empty</label><input id="drop-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <button type="submit" class="btn">Get my code</button>
+        </form>
+        <p class="crew-msg" id="drop-msg" role="status"></p>
+        <p class="soon-note">Pre-orders stay open for 2 weeks, then close so production can begin. Get any two clothing pieces and shipping is free.</p>
       </div>
     </section>
 
@@ -89,6 +100,8 @@
         <div>
           <h2>Current collection</h2>
           <p class="muted shop-count" id="shop-count"></p>
+          <!-- Shown only while the Pineabur collection is picked. -->
+          <p class="muted series-note" id="pineabur-note" hidden>Pineabur is our little mascot: a pineapple bear and huge anime fan, inspired by the ramen shops of Japan. He only eats his ramen with pineapple in it.</p>
         </div>
         <div class="shop-tools">
           <label class="search-box">
@@ -137,9 +150,8 @@
     <section class="feature" id="crew">
       <div class="wrap feature-inner">
         <div class="feature-text">
-          <p class="eyebrow" id="crew-eyebrow">Next drop</p>
-          <h2 id="crew-title">Get 15% off our upcoming drop.</h2>
-          <p class="feature-copy" id="crew-copy">Leave your email and we'll send your code before it opens.</p>
+          <h2>Get 15% off the upcoming drop.</h2>
+          <p class="feature-copy">Leave your email and we'll send your code. Once the drop starts, it's gone.</p>
           <form class="crew-form" id="crew-form" data-msg="crew-msg" novalidate>
             <label class="sr-only" for="crew-email">Your email</label>
             <input id="crew-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Your email" maxlength="120" aria-describedby="crew-msg" required>
@@ -147,7 +159,7 @@
             <button type="submit" class="btn btn-primary">Sign up</button>
           </form>
           <p class="crew-msg" id="crew-msg" role="status"></p>
-          <p class="hint">Unsubscribe any time.</p>
+          <p class="hint">Unsubscribe any time. <a class="crew-ig" href="https://www.instagram.com/minimaruclothing/" target="_blank" rel="noopener">Follow us on Instagram</a></p>
         </div>
         <img class="feature-photo" src="assets/brand/signup-photo.webp?v=2" alt="Pineabur air freshener hanging in a car" width="800" height="1000" loading="lazy" decoding="async">
       </div>
@@ -157,9 +169,8 @@
       <div class="wrap feature-inner photo-first">
         <img class="feature-photo" src="assets/brand/crew-photo.webp" alt="Two friends smiling, wearing our orange crewneck and light blue beanie" width="800" height="1000" loading="lazy" decoding="async">
         <div class="feature-text">
-          <p class="eyebrow">Creator program</p>
-          <h2>Interested in our creator program?</h2>
-          <a class="btn btn-primary cta-buddy" href="creators.html"><img src="assets/brand/pineabur-camera.webp" alt="" width="200" height="220" loading="lazy" decoding="async">Apply now</a>
+          <h2 class="creators-title">Interested in our creator program?</h2>
+          <a class="btn btn-primary cta-buddy" href="creators.html"><img src="assets/brand/pineabur-camera.webp" alt="" width="200" height="220" loading="lazy" decoding="async" title="Pineabur is our little mascot: a pineapple bear and huge anime fan, inspired by the ramen shops of Japan. He only eats his ramen with pineapple in it.">Apply now</a>
         </div>
       </div>
     </section>
@@ -211,6 +222,7 @@
       <span class="footer-links">
         <a href="https://www.etsy.com/shop/minimalanimeclothes" target="_blank" rel="noopener">Etsy</a>
         <a class="ig" id="ig-link-footer" href="https://www.instagram.com/minimaruclothing/" target="_blank" rel="noopener" aria-label="Minimaru on Instagram" title="@minimaruclothing"><svg class="ig-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+        <a class="ig" id="x-link-footer" href="https://x.com/minimaruclothes" target="_blank" rel="noopener" aria-label="Minimaru on X (Twitter)" title="@minimaruclothes"><svg class="ig-icon" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M17.75 3h3.07l-6.71 7.67L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.18-8.2L2 3h6.34l4.37 5.78L17.75 3zm-1.08 16.18h1.7L7.4 4.73H5.58l11.09 14.45z"/></svg></a>
       </span>
     </div>
   </footer>
@@ -239,9 +251,8 @@
     <button type="button" class="pop-close" data-close aria-label="Close">×</button>
     <img class="pop-photo" data-src="assets/brand/popup-photo.webp" alt="Our orange crewneck and light blue beanie" width="720" height="540" decoding="async">
     <div class="pop-body">
-      <p class="eyebrow">Next drop</p>
       <h2 id="pop-title">Get 15% off our upcoming drop.</h2>
-      <p class="pop-copy">Leave your email and we'll send your code before it opens.</p>
+      <p class="pop-copy">Leave your email and we'll send your code. Once the drop starts, it's gone.</p>
       <form class="crew-form" id="pop-form" data-msg="pop-msg" novalidate>
         <label class="sr-only" for="pop-email">Your email</label>
         <input id="pop-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Your email" maxlength="120" aria-describedby="pop-msg" required>
@@ -254,8 +265,8 @@
   </dialog>
 
   <script src="config.js"></script>
-  <script src="catalog.js"></script>
-  <script src="shop.js"></script>
+  <script src="catalog.js?v=20261210j"></script>
+  <script src="shop.js?v=20261210j"></script>
   <script src="nav.js"></script>
 </body>
 </html>

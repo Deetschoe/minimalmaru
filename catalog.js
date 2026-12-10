@@ -21,9 +21,8 @@
                          MINIMARU_LAST collections (Pineabur) drop to the end of the list.
                          top: true keeps one of them at its written place.
   - Hide a product:      add hidden: true
-  - Put on the home hero: add its id to MINIMARU_FEATURED at the bottom.
-                         If you change the FIRST entry, also update the
-                         <link rel="preload"> photo near the top of index.html to match.
+  - Home hero photos:    the four photos at the top of the home page are MINIMARU_FEATURED at the
+                         bottom ([id, photo number]).
   - Sticker designs:     the list is MINIMARU_SLAPS, below the products.
   - Add a product:       copy a block, give it a new unique `id`, set `etsy` to the listing
                          link, and add photos as assets/shop/<id>-1.webp, -2.webp ... (set `images`).
@@ -519,13 +518,12 @@ window.MINIMARU_SLAPS = {
   ]
 };
 
-// Photos shown at the top of the home page: [product id, photo number]. No Pineabur here.
+// The four photos in the home hero (a 2 x 2 grid): [product id, photo number].
 window.MINIMARU_FEATURED = [
-  ["ramen-hoodie", 2],
+  ["ramen-hoodie", 1],
   ["taiyaki-hoodie", 1],
-  ["sp-varsity-jacket", 1],
-  ["wano-kimono-jacket", 2],
-  ["red-hair-pirate-jacket", 1],
+  ["red-hair-pirate-jacket", 4],
+  ["pineabur-green-hoodie", 2],
 ];
 
 // Order of the collection filter buttons on the home page.
