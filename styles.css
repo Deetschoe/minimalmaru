@@ -464,3 +464,53 @@ button.card-tap {
   .size-thumb { flex-basis: 52px; width: 52px; height: 65px; }
   .size-chip span { min-width: 46px; padding: 0 8px; }
 }
+
+/* Hold the featured strip's and grid's space before the photos are drawn in, so the page does not jump. */
+.hero-strip { min-height: calc((min(100vw, var(--wrap)) - 40px - 48px) / 4); }
+@media (max-width: 800px) { .hero-strip { min-height: calc((100vw - 40px) * .775 + 6px); } }
+#shop-grid, #product-grid { min-height: 70vh; }
+.filters:empty { min-height: 36px; }
+@media (max-width: 700px) { .filters:empty { min-height: 44px; } }
+
+/* ---------- filters: series buttons + type menu ---------- */
+
+.shop-head { align-items: center; }
+.shop-count { margin: 2px 0 0; font-size: 13px; }
+.type-select {
+  flex: 0 0 auto; width: auto; min-height: 36px;
+  padding: 0 34px 0 14px; font-size: 13px;
+  border-color: var(--line); border-radius: 999px;
+}
+.grid-empty { grid-column: 1 / -1; margin: 8px 0 40px; }
+
+/* ---------- phones: one calm column of decisions ---------- */
+
+@media (max-width: 700px) {
+  .announce { font-size: 11px; letter-spacing: .08em; text-wrap: balance; }
+
+  /* Filter buttons stay on one line and scroll sideways instead of stacking into rows. */
+  .filters {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-left: -20px; margin-right: -20px; padding: 2px 20px;
+    margin-bottom: 20px;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; white-space: nowrap; padding: 9px 15px; }
+  .type-select { min-height: 40px; font-size: 16px; /* 16px stops iOS zooming on focus */ }
+  .shop-head h2 { font-size: 22px; }
+
+  /* Long product names are capped at two lines so every card is the same height. */
+  .card-title {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    overflow: hidden; font-size: 14px;
+  }
+  /* The discount is already on the photo badge. */
+  .shop-card .price-off { display: none; }
+  .badge { left: 8px; bottom: 8px; font-size: 10px; padding: 4px 8px; }
+  .hero-cap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Creator steps: the heading and its side note stack instead of squeezing side by side. */
+  .apply .section-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .apply .section-head > .muted { margin: 0; font-size: 14px; }
+}

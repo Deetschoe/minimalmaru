@@ -14,8 +14,12 @@
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru.shop&amp;display=swap">
+  <!-- Wordmark font: loaded without holding up the first paint. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru.shop&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru.shop&amp;display=swap"></noscript>
   <link rel="stylesheet" href="styles.css">
+  <!-- First featured photo (first entry of MINIMARU_FEATURED in catalog.js), fetched early so the page paints fast. -->
+  <link rel="preload" as="image" href="assets/shop/sm/ramen-hoodie-2.webp" fetchpriority="high">
 </head>
 <body>
 
@@ -24,7 +28,7 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="./" aria-label="Minimaru home">
-        <img src="assets/logo.png" alt="" width="36" height="36">
+        <img src="assets/logo-sm.webp" alt="" width="36" height="36">
         <span class="brand-name">Minimaru.shop</span>
       </a>
       <nav class="header-nav" aria-label="Main">
@@ -60,11 +64,14 @@
     </section>
 
     <section id="shop" class="wrap section">
-      <div class="section-head">
-        <h2>Current collection</h2>
-        <p class="muted" id="shop-count"></p>
+      <div class="section-head shop-head">
+        <div>
+          <h2>Current collection</h2>
+          <p class="muted shop-count" id="shop-count"></p>
+        </div>
+        <select class="select type-select" id="shop-type" aria-label="Filter products by type"></select>
       </div>
-      <div class="filters" id="shop-filters" role="group" aria-label="Filter products by type"></div>
+      <div class="filters" id="shop-filters" role="group" aria-label="Filter products by series"></div>
       <div class="grid" id="shop-grid">
         <noscript>This page needs JavaScript turned on to show the collection. You can also browse it on <a href="https://www.etsy.com/shop/minimalanimeclothes">our Etsy shop</a>.</noscript>
       </div>

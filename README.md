@@ -6,7 +6,8 @@ Plain HTML, CSS and JavaScript. No build step, nothing to install.
 
 | File | What it's for |
 | --- | --- |
-| `index.html` | The page and all its wording |
+| `creators.html` | The creator application page and all its wording |
+| `index.html` | The home page shop preview (see the last section) |
 | `products.js` | The designs, their sizes, and which sizes are sold out |
 | `config.js` | The Google Sheet connection and the 2–4 pick limits |
 | `styles.css`, `app.js` | Look and behaviour |
@@ -44,7 +45,7 @@ Everything is in `products.js`. No stock numbers are published, only which sizes
 - **A size sells out:** add it to that product's `soldOut` list, e.g. `soldOut: ["M", "3XL"]`. It shows crossed out with "Out of M and 3XL" and can't be chosen. Sizes that are running low (fewer than 10 units) are listed here too, so they show as out.
 - **A size is back:** remove it from the list.
 - **Hide a design:** add `hidden: true`.
-- **Add a design:** copy an entry, give it a new `id`, and add photos named `assets/products/<id>-1.webp` and `<id>-2.webp` (800×1000, 4:5). Set `images: 1` if there is only one photo.
+- **Add a design:** copy an entry, give it a new `id`, and add photos named `assets/products/<id>-1.webp` and `<id>-2.webp` (800×1000, 4:5). Set `images: 1` if there is only one photo. Then run `sh tools/make-thumbs.sh` (see "Photos and loading speed" below).
 
 To change the pick limits, edit `MIN_PICKS` and `MAX_PICKS` in `config.js`, and the matching two numbers at the top of `Code.gs`.
 
@@ -56,17 +57,24 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>.
 
-## 4. Hosting and custom domain
+## 4. Hosting
 
-The site is served by GitHub Pages from the `main` branch. Every push updates it within a minute or two.
+The site lives at **<https://www.minimaru.shop>**, hosted on Vercel. Vercel watches the `main` branch of the GitHub repo: every push goes live within a minute or so. The domain is registered at Namecheap and pointed at Vercel.
 
-To connect a domain:
+- `vercel.json` tells browsers to keep photos for a day, so repeat visits load quickly. If you replace a photo and want everyone to see it right away, give the file a new name.
+- GitHub Pages is not used. If a second copy of the site ever shows up at another address, check the repo's **Settings → Pages** and unpublish it there.
 
-1. Repo **Settings → Pages → Custom domain**, enter the domain, Save.
-2. At your domain registrar, add the DNS records GitHub shows: a `CNAME` to `deetschoe.github.io` for a `www` address, or GitHub's four `A` records for a bare domain.
-3. Once the check passes, tick **Enforce HTTPS**.
+## Photos and loading speed
 
-To take the site offline: **Settings → Pages → Unpublish site**.
+Every product photo has a small copy in `assets/shop/sm/` and `assets/products/sm/` (600px wide, about 45 KB). The grids, the featured strip and the pop-up thumbnails use the small copies; the product pop-up shows the full-size photo. If a small copy is missing, the page falls back to the full-size photo, so nothing breaks, it is just slower.
+
+After adding or replacing a photo, run:
+
+```sh
+sh tools/make-thumbs.sh
+```
+
+It needs `cwebp` (`brew install webp`) and only redoes photos that changed.
 
 ## Home page shop preview
 
@@ -74,5 +82,6 @@ To take the site offline: **Settings → Pages → Unpublish site**.
 
 - `catalog.js`: the 25 products (name, price, sale price, stock, description, Etsy link) and the photos featured at the top of the page. Update instructions are at the top of the file. Prices and stock were copied from the Etsy shop on Dec 9, 2026 and do not update themselves.
 - `shop.js`: draws the grid, filters and product pop-up.
+- **Series filter:** each product in `catalog.js` has a `series` line (`Pineabur`, `One Piece`, `JoJo's Bizarre Adventure` or `Misc`). The buttons above the grid come from the `MINIMARU_SERIES` list at the bottom of that file; a series with no products is left out. The menu next to the heading filters by product type.
 - `assets/shop/`: product photos, taken from the shop's own Etsy listings.
 - `creators.html`: the creator program application (it used to be the home page). Old `/#apply` links redirect to it.

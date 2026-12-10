@@ -38,7 +38,14 @@
     return p.sizes.filter(function (s) { return p.soldOut.indexOf(s) === -1; });
   }
   function isOneSize(p) { return p.sizes.length === 1; }
-  function imgSrc(p, n) { return "assets/products/" + p.id + "-" + n + ".webp"; }
+  // Every photo on this page is shown small, so it uses the 600px copy in assets/products/sm/.
+  function imgSrc(p, n) { return "assets/products/sm/" + p.id + "-" + n + ".webp"; }
+  // If a small copy is missing, fall back to the full-size photo.
+  document.addEventListener("error", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "IMG" && t.src.indexOf("/products/sm/") !== -1) t.src = t.src.replace("/products/sm/", "/products/");
+  }, true);
+  var CAN_HOVER = !!(window.matchMedia && window.matchMedia("(hover: hover)").matches);
 
   function completePicks() {
     return picks.filter(function (k) { return k.id && k.size; });
@@ -106,8 +113,7 @@
         onclick: function () { togglePick(p); render(); }
       }, [
         el("span", { class: "card-media" }, [
-          el("img", { src: imgSrc(p, 1), alt: "", loading: "lazy", width: "800", height: "1000" }),
-          p.images > 1 ? el("img", { class: "alt", src: imgSrc(p, 2), alt: "", loading: "lazy", width: "800", height: "1000" }) : null,
+          el("img", { src: imgSrc(p, 1), alt: "", loading: "lazy", decoding: "async", width: "600", height: "750" }),
           gone ? el("span", { class: "badge", text: "Sold out" }) : null,
           badge
         ]),
@@ -117,6 +123,14 @@
         ])
       ]);
 
+      // Second photo shows on mouse hover, so it is only fetched on devices that can hover.
+      if (p.images > 1 && CAN_HOVER) {
+        card.addEventListener("pointerenter", function () {
+          var media = $(".card-media", card);
+          if ($("img.alt", media)) return;
+          media.insertBefore(el("img", { class: "alt", src: imgSrc(p, 2), alt: "", decoding: "async" }), media.children[1]);
+        });
+      }
       cards[p.id] = { card: card, badge: badge, gone: gone };
       grid.appendChild(card);
     });
@@ -168,7 +182,7 @@
           var input = el("input", {
             type: "radio", name: "size-" + p.id, value: s, disabled: out,
             "aria-label": out ? s + ", out of this size" : s,
-            onchange: function () { pick.size = s; setError($("#sizes-error"), ""); renderRows(); }
+            onchange: function () { pick.size = s; setError($("#sizes-error"), ""); renderRows(); renderCounts(); }
           });
           if (!out && pick.size === s) input.checked = true;
           chips.appendChild(el("label", { class: "size-chip", title: out ? "Out of this size" : null }, [input, el("span", { text: s })]));

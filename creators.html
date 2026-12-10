@@ -14,7 +14,9 @@
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru.shop&amp;display=swap">
+  <!-- Wordmark font: loaded without holding up the first paint. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru.shop&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru.shop&amp;display=swap"></noscript>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -24,7 +26,7 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="./" aria-label="Minimaru home">
-        <img src="assets/logo.png" alt="" width="36" height="36">
+        <img src="assets/logo-sm.webp" alt="" width="36" height="36">
         <span class="brand-name">Minimaru.shop</span>
       </a>
       <nav class="header-nav" aria-label="Main">

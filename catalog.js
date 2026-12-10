@@ -10,10 +10,16 @@
                          `was` is the crossed-out original price; delete `was` when the sale ends.
   - Stock:               edit `stock` (units left on Etsy). 25 or fewer shows "Only N left";
                          0 shows "Sold out".
+  - Series filter:       `series` is the group the product shows under on the home page
+                         ("Pineabur", "One Piece", "JoJo's Bizarre Adventure" or "Misc").
+                         The filter buttons follow MINIMARU_SERIES at the bottom.
   - Hide a product:      add hidden: true
   - Put on the home hero: add its id to MINIMARU_FEATURED at the bottom.
+                         If you change the FIRST entry, also update the
+                         <link rel="preload"> photo near the top of index.html to match.
   - Add a product:       copy a block, give it a new unique `id`, set `etsy` to the listing
                          link, and add photos as assets/shop/<id>-1.webp, -2.webp ... (set `images`).
+                         Then run  sh tools/make-thumbs.sh  to make the small copies phones load.
 */
 
 window.MINIMARU_SHOP = [
@@ -21,6 +27,7 @@ window.MINIMARU_SHOP = [
     id: "ramen-hoodie",
     name: "Ramen Hoodie Japanese Multicolor Brand",
     category: "Hoodies & Crewnecks",
+    series: "Misc",
     price: 37.5,
     stock: 224,
     images: 4,
@@ -39,6 +46,7 @@ window.MINIMARU_SHOP = [
     id: "taiyaki-hoodie",
     name: "Taiyaki Japanese Multicolor Hoodie",
     category: "Hoodies & Crewnecks",
+    series: "Misc",
     price: 37.5,
     stock: 215,
     images: 3,
@@ -57,6 +65,7 @@ window.MINIMARU_SHOP = [
     id: "pineabur-green-hoodie",
     name: "Pineabur Japan Brand Green Hoodie",
     category: "Hoodies & Crewnecks",
+    series: "Pineabur",
     price: 33.75,
     stock: 240,
     images: 3,
@@ -75,6 +84,7 @@ window.MINIMARU_SHOP = [
     id: "pineabur-brown-hoodie",
     name: "Brown Cotton Hoodie: Japanese Anime Style",
     category: "Hoodies & Crewnecks",
+    series: "Pineabur",
     price: 29.25,
     stock: 114,
     images: 4,
@@ -93,6 +103,7 @@ window.MINIMARU_SHOP = [
     id: "pineapple-brown-hoodie",
     name: "Pineapple Japanese Brown Hoodie",
     category: "Hoodies & Crewnecks",
+    series: "Pineabur",
     price: 26.0,
     stock: 140,
     images: 2,
@@ -111,6 +122,7 @@ window.MINIMARU_SHOP = [
     id: "pineabur-black-crewneck",
     name: "Pineabur Black Crewneck: Japan Style Cotton Blend Sweatshirt",
     category: "Hoodies & Crewnecks",
+    series: "Pineabur",
     price: 26.0,
     stock: 129,
     images: 3,
@@ -129,6 +141,7 @@ window.MINIMARU_SHOP = [
     id: "kuja-pirate-hoodie",
     name: "Anime Pirate Hoodie Kuja",
     category: "Hoodies & Crewnecks",
+    series: "One Piece",
     price: 29.25,
     stock: 147,
     images: 4,
@@ -147,6 +160,7 @@ window.MINIMARU_SHOP = [
     id: "jolyne-cream-hoodie",
     name: "Anime Joylne, Embroidered Cream Hoodie",
     category: "Hoodies & Crewnecks",
+    series: "JoJo's Bizarre Adventure",
     price: 45.0,
     stock: 17,
     images: 2,
@@ -164,6 +178,7 @@ window.MINIMARU_SHOP = [
     id: "tusk-black-hoodie",
     name: "Anime Tusk, Embroidered Black Hoodie",
     category: "Hoodies & Crewnecks",
+    series: "JoJo's Bizarre Adventure",
     price: 45.0,
     stock: 24,
     images: 2,
@@ -181,6 +196,7 @@ window.MINIMARU_SHOP = [
     id: "slayer-black-hoodie",
     name: "Anime Slayer Embroidered Black Hoodie",
     category: "Hoodies & Crewnecks",
+    series: "Misc",
     price: 45.0,
     stock: 11,
     images: 2,
@@ -198,6 +214,7 @@ window.MINIMARU_SHOP = [
     id: "sp-varsity-jacket",
     name: "Anime SP Varsity, Embroidered Jacket",
     category: "Jackets",
+    series: "JoJo's Bizarre Adventure",
     price: 48.75,
     stock: 39,
     images: 4,
@@ -217,6 +234,7 @@ window.MINIMARU_SHOP = [
     id: "red-hair-pirate-jacket",
     name: "Red Hair Pirate Nylon Zip Up Jacket",
     category: "Jackets",
+    series: "One Piece",
     price: 32.5,
     stock: 113,
     images: 4,
@@ -235,6 +253,7 @@ window.MINIMARU_SHOP = [
     id: "wano-kimono-jacket",
     name: "Kimono Design Wano, Zip Up Jacket",
     category: "Jackets",
+    series: "One Piece",
     price: 29.25,
     stock: 88,
     images: 3,
@@ -253,6 +272,7 @@ window.MINIMARU_SHOP = [
     id: "doctor-blue-jacket",
     name: "Anime Doctor Zip Up Blue Jacket",
     category: "Jackets",
+    series: "One Piece",
     price: 37.5,
     stock: 11,
     images: 2,
@@ -271,6 +291,7 @@ window.MINIMARU_SHOP = [
     id: "blue-button-up",
     name: "Minimal Anime Blue Button Up Design",
     category: "Shirts",
+    series: "JoJo's Bizarre Adventure",
     price: 18.75,
     stock: 138,
     images: 2,
@@ -288,6 +309,7 @@ window.MINIMARU_SHOP = [
     id: "grey-button-up",
     name: "Minimal Anime Grey Button Up Design",
     category: "Shirts",
+    series: "JoJo's Bizarre Adventure",
     price: 15.0,
     stock: 177,
     images: 3,
@@ -305,6 +327,7 @@ window.MINIMARU_SHOP = [
     id: "white-button-up",
     name: "Minimal Anime White Button Up Design",
     category: "Shirts",
+    series: "JoJo's Bizarre Adventure",
     price: 15.0,
     stock: 28,
     images: 3,
@@ -322,6 +345,7 @@ window.MINIMARU_SHOP = [
     id: "scared-boy-shirt",
     name: "Anime Scared Boy Design, Blue Shirt",
     category: "Shirts",
+    series: "Misc",
     price: 25.0,
     stock: 3,
     images: 2,
@@ -336,6 +360,7 @@ window.MINIMARU_SHOP = [
     id: "pineabur-bear-beanie",
     name: "Yellow Bear Beanie – Pineabur Acrylic Knit Hat",
     category: "Headwear",
+    series: "Pineabur",
     price: 13.0,
     stock: 89,
     images: 2,
@@ -353,6 +378,7 @@ window.MINIMARU_SHOP = [
     id: "red-hair-pirates-beanie",
     name: "Anime Red Hair Pirates Red Beanie",
     category: "Headwear",
+    series: "One Piece",
     price: 13.0,
     stock: 57,
     images: 3,
@@ -370,6 +396,7 @@ window.MINIMARU_SHOP = [
     id: "pineabur-bucket-hat",
     name: "Pineabur Bucket Hat",
     category: "Headwear",
+    series: "Pineabur",
     price: 9.75,
     stock: 71,
     images: 3,
@@ -387,6 +414,7 @@ window.MINIMARU_SHOP = [
     id: "pineabur-plushie",
     name: "Pineabur Plushie: Super Soft Cuddly Comfort",
     category: "Goods",
+    series: "Pineabur",
     price: 5.84,
     stock: 485,
     images: 4,
@@ -402,6 +430,7 @@ window.MINIMARU_SHOP = [
     id: "pineabur-key-chain",
     name: "Pineabur Key Chain",
     category: "Goods",
+    series: "Pineabur",
     price: 6.5,
     stock: 50,
     images: 4,
@@ -416,6 +445,7 @@ window.MINIMARU_SHOP = [
     id: "pineabur-air-freshener",
     name: "Pineabur Air freshener",
     category: "Goods",
+    series: "Pineabur",
     price: 5.84,
     stock: 50,
     images: 3,
@@ -430,6 +460,7 @@ window.MINIMARU_SHOP = [
     id: "anime-sticker-slap",
     name: "Anime Sticker Slap - Waterproof Highquality",
     category: "Goods",
+    series: "Misc",
     price: 7.5,
     stock: 575,
     images: 3,
@@ -450,3 +481,6 @@ window.MINIMARU_FEATURED = [
   ["wano-kimono-jacket", 2],
   ["pineabur-green-hoodie", 2],
 ];
+
+// Order of the series filter buttons on the home page.
+window.MINIMARU_SERIES = ["Pineabur", "One Piece", "JoJo's Bizarre Adventure", "Misc"];
