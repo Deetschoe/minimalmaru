@@ -104,11 +104,11 @@
         </div>
         <ul class="policy-notes muted">
           <li>We're usually pretty flexible, especially if the item has only been worn a few times.</li>
-          <li>Message us first and we'll send you a return label.</li>
+          <li>How it works: we email a return label within 24 hours, you send the item back, and we ship the replacement to the address on your order.</li>
           <li>Return postage is yours to cover unless the mistake was ours.</li>
         </ul>
         <!-- With scripts off this is a plain email link. With scripts on it opens the short form below. -->
-        <a class="btn" id="rma-open" href="mailto:minimaruclothing@gmail.com?subject=Size%20swap%20or%20return&amp;body=Order%20number%3A%20%0A%0APurchase%20date%3A%20%0A%0ASwap%20or%20return%3A%20%0A%0ASize%20you%20need%20(for%20a%20swap)%3A%20%0A%0ACan%20you%20drop%20it%20off%20within%2024%20hours%20of%20getting%20our%20return%20label%3F%20%0A">Start a swap or return</a>
+        <a class="btn" id="rma-open" href="mailto:minimaruclothing@gmail.com?subject=Size%20swap%20or%20return&amp;body=Order%20number%3A%20%0A%0APurchase%20date%3A%20%0A%0ASwap%20or%20return%3A%20%0A%0ASize%20you%20need%20(for%20a%20swap)%3A%20%0A%0AWe%20send%20a%20return%20label%20within%2024%20hours.%20Can%20you%20drop%20it%20off%20once%20you%20have%20it%3F%20%0A">Start a swap or return</a>
         <form class="rma" id="rma-form" novalidate hidden>
           <div class="rma-row">
             <div class="field">
@@ -135,16 +135,16 @@
             </div>
           </div>
           <div class="field">
-            <label for="rma-dropoff">Can you drop it off within 24 hours of getting our return label?</label>
+            <label for="rma-dropoff">We'll email a return label within 24 hours. Can you drop it off once you have it?</label>
             <select class="select" id="rma-dropoff" name="dropoff" required>
               <option value="">Choose one</option>
               <option>Yes</option>
-              <option>No, I need a few more days</option>
+              <option>Not right away</option>
             </select>
           </div>
           <div class="field">
             <label for="rma-details">Details</label>
-            <textarea id="rma-details" name="details" maxlength="680" placeholder="The size you need, or what's wrong"></textarea>
+            <textarea id="rma-details" name="details" maxlength="800" placeholder="The size you need, or what's wrong"></textarea>
           </div>
           <div class="hp" aria-hidden="true">
             <label for="rma-website">Leave this empty</label>
@@ -198,7 +198,7 @@
       if (c.INSTAGRAM_URL) ["ig-link", "ig-link-footer"].forEach(function (id) { if ($(id)) $(id).href = c.INSTAGRAM_URL; });
       $("year").textContent = String(new Date().getFullYear());
 
-      // Swap or return: a short form. It lands in the "Requests" tab of the Google Sheet.
+      // Swap or return: a short form. It lands in the "Returns" tab of the Google Sheet.
       // If the sheet is not connected (or the send fails) it opens an email with the same details instead,
       // so nobody is left stuck.
       var MAIL = "minimaruclothing@gmail.com";
@@ -215,7 +215,7 @@
 
       function viaEmail(d, note) {
         var body = "Order number: " + d.order + "\nPurchase date: " + d.purchased + "\nWhat I need: " + d.need +
-          "\nCan drop it off within 24 hours of getting the return label: " + d.dropoff +
+          "\nCan drop it off once I have the return label: " + d.dropoff +
           "\nDetails: " + d.details + "\nReply to: " + d.email + "\n";
         say(note + " If nothing opens, email us at " + MAIL + ".");
         location.href = "mailto:" + MAIL + "?subject=" + encodeURIComponent(d.need + ", order " + d.order) + "&body=" + encodeURIComponent(body);
@@ -229,11 +229,8 @@
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) { say("Check that email address.", true); f.email.focus(); return; }
         if (!d.order) { say("Add your order number. It's in your Etsy order email.", true); f.order.focus(); return; }
         if (!d.purchased) { say("Add your purchase date. Roughly is fine.", true); f.purchased.focus(); return; }
-        if (!d.dropoff) { say("Let us know if you can drop it off within 24 hours of getting the label.", true); f.dropoff.focus(); return; }
+        if (!d.dropoff) { say("Let us know if you can drop it off once you have the label.", true); f.dropoff.focus(); return; }
         if (!c.SHEET_ENDPOINT) { viaEmail(d, "Opening an email with your details filled in."); return; }
-        // The sheet has one "Details" column, so the purchase date and the drop-off answer go at the top of it.
-        var row = { type: d.type, email: d.email, order: d.order, need: d.need, website: d.website,
-          details: "Purchased: " + d.purchased + "\nDrop-off within 24h of label: " + d.dropoff + (d.details ? "\n" + d.details : "") };
 
         busy = true; send.disabled = true; send.textContent = "Sending";
         say("");
@@ -241,11 +238,11 @@
         var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
         fetch(c.SHEET_ENDPOINT, {
           method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(row), signal: ctl ? ctl.signal : undefined
+          body: JSON.stringify(d), signal: ctl ? ctl.signal : undefined
         }).then(function (r) { return r.json(); }).then(function (res) {
           if (!res || !res.ok) throw new Error("not saved");
           form.hidden = true;
-          say("Got it. We'll get back to you at " + d.email + ", usually within 48 hours on business days.");
+          say("Got it. We'll email " + d.email + " within 24 hours with your return label or next steps.");
         }).catch(function () {
           viaEmail(d, "That didn't send, so we're opening an email with your details instead.");
         }).then(function () {

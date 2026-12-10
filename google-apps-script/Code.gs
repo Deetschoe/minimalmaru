@@ -1,15 +1,15 @@
 /**
- * Minimaru website -> one Google Sheet with two tabs.
+ * Minimaru website -> one Google Sheet with three tabs.
  *
- *   "Emails"    Drop sign-ups from the home page (the pop-up and the sign-up block).
- *               One row per email address. This is the list that gets the drop discount code.
+ *   "Sign-ups"       Drop sign-ups from the home page (the pop-up and the sign-up block).
+ *                    One row per email address. This is the list that gets the drop discount code.
  *
- *   "Requests"  Everything that needs a person to do something:
- *               creator program applications, and swap / return requests from the support page.
- *               Every request is a new row. Nothing here is ever overwritten.
+ *   "Creator forms"  Creator program applications. Every application is a new row.
+ *
+ *   "Returns"        Swap and return requests from the support page. Every request is a new row.
  *
  * Someone who only applied or asked for a swap has NOT asked for marketing emails,
- * so they are never added to "Emails".
+ * so they are never added to "Sign-ups".
  *
  * Paste this whole file into the Apps Script editor opened FROM your sheet
  * (Extensions > Apps Script), then Deploy > New deployment > Web app:
@@ -22,24 +22,28 @@
  * (That keeps the same web app URL. "New deployment" would give you a new URL.)
  */
 
-// Tab names. Both tabs are created automatically if missing.
-var EMAILS_TAB = 'Emails';
-var REQUESTS_TAB = 'Requests';
+// Tab names. All three tabs are created automatically if missing.
+var SIGNUPS_TAB = 'Sign-ups';
+var CREATORS_TAB = 'Creator forms';
+var RETURNS_TAB = 'Returns';
 
-// Optional: put your email here to get a short note for every new request
-// (creator application or swap / return). Leave as '' to turn notes off.
+// Optional: put your email here to get a short note for every creator application
+// and every swap / return request. Leave as '' to turn notes off.
 // Email sign-ups never send a note.
 var NOTIFY_EMAIL = '';
 
 var MIN_PICKS = 1;
 var MAX_PICKS = 4;
 
-var EMAILS_HEADERS = ['Email', 'Signed up'];
-var REQUESTS_HEADERS = [
-  'Received', 'Type', 'Status', 'Email', 'Name', 'Order number', 'What they need', 'Details',
-  'Based in', 'What are you into?', 'What do you make or post?', 'Link',
+var SIGNUPS_HEADERS = ['Email', 'Signed up'];
+var CREATORS_HEADERS = [
+  'Received', 'Status', 'Name', 'Email', 'Based in', 'What are you into?', 'What do you make or post?', 'Link',
   'Pick 1', 'Size 1', 'Pick 2', 'Size 2', 'Pick 3', 'Size 3', 'Pick 4', 'Size 4',
   'Notes'
+];
+var RETURNS_HEADERS = [
+  'Received', 'Status', 'Email', 'Order number', 'Purchase date', 'What they need',
+  'Can drop it off once they have the label?', 'Details', 'Notes'
 ];
 var NEEDS = ['Size swap', 'Return', 'Arrived damaged or wrong'];
 var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -69,7 +73,7 @@ function doPost(e) {
 
 // Home page sign-up: just the email. Signing up twice does not add a second row.
 function saveSignup(email) {
-  var sheet = getSheet(EMAILS_TAB, EMAILS_HEADERS);
+  var sheet = getSheet(SIGNUPS_TAB, SIGNUPS_HEADERS);
   if (!hasEmail(sheet, email)) sheet.appendRow([clean(email, 120), new Date()]);
   return { ok: true };
 }
@@ -77,18 +81,18 @@ function saveSignup(email) {
 // Support page: "Start a swap or return".
 function saveReturn(email, data) {
   var order = clean(data.order, 40);
+  var purchased = clean(data.purchased, 40);
   var need = NEEDS.indexOf(data.need) !== -1 ? data.need : 'Size swap';
+  var dropoff = clean(data.dropoff, 40);
   var details = clean(data.details, 800);
   if (!order) return { ok: false, error: 'Missing order number' };
 
-  var line = blankRequest('Swap or return', email);
-  line[5] = order;
-  line[6] = need;
-  line[7] = details;
-  getSheet(REQUESTS_TAB, REQUESTS_HEADERS).appendRow(line);
+  getSheet(RETURNS_TAB, RETURNS_HEADERS).appendRow(
+    [new Date(), 'New', clean(email, 120), order, purchased, need, dropoff, details, '']);
 
   notify('Minimaru ' + need.toLowerCase() + ': order ' + order,
-    need + '\nOrder: ' + order + '\nFrom: ' + email + '\n\n' + details);
+    need + '\nOrder: ' + order + '\nPurchased: ' + purchased + '\nCan drop it off once they have the label: ' + dropoff +
+    '\nFrom: ' + email + '\n\n' + details);
   return { ok: true };
 }
 
@@ -105,35 +109,19 @@ function saveApplication(email, data) {
   if (!/^https?:\/\//i.test(link)) return { ok: false, error: 'Invalid link' };
   if (picks.length < MIN_PICKS) return { ok: false, error: 'Pick at least ' + MIN_PICKS + ' design' + (MIN_PICKS === 1 ? '' : 's') };
 
-  var line = blankRequest('Creator application', email);
-  line[4] = name;
-  line[8] = location;
-  line[9] = about;
-  line[10] = make;
-  line[11] = link;
+  var line = [new Date(), 'New', name, clean(email, 120), location, about, make, link];
   var summary = [];
   for (var i = 0; i < MAX_PICKS; i++) {
     var p = picks[i] || {};
-    line[12 + i * 2] = clean(p.name, 80);
-    line[13 + i * 2] = clean(p.size, 12);
+    line.push(clean(p.name, 80), clean(p.size, 12));
     if (picks[i]) summary.push(clean(p.name, 80) + ' (' + clean(p.size, 12) + ')');
   }
-  getSheet(REQUESTS_TAB, REQUESTS_HEADERS).appendRow(line);
+  line.push('');
+  getSheet(CREATORS_TAB, CREATORS_HEADERS).appendRow(line);
 
   notify('New Minimaru creator application: ' + name,
     name + ' <' + email + '>\n' + location + '\n' + link + '\n\nPicks: ' + summary.join(', ') + '\n\n' + about + '\n\n' + make);
   return { ok: true };
-}
-
-// A new "Requests" row with the shared columns filled in: Received, Type, Status, Email.
-function blankRequest(type, email) {
-  var line = [];
-  for (var i = 0; i < REQUESTS_HEADERS.length; i++) line.push('');
-  line[0] = new Date();
-  line[1] = type;
-  line[2] = 'New';
-  line[3] = clean(email, 120);
-  return line;
 }
 
 // The row is already saved when this runs, so a mail problem must never turn into an error for the visitor.
@@ -196,8 +184,8 @@ function json(obj) {
 }
 
 // Run this once from the editor (pick testWrite in the toolbar, press Run) to authorize the script and confirm it can
-// write to the sheet. It should leave ONE row in "Emails" (test@example.com) and TWO rows in
-// "Requests" (a creator application and a swap). Delete those three rows afterwards.
+// write to the sheet. It should leave ONE row in each tab: "Sign-ups" (test@example.com),
+// "Creator forms" (Test Person) and "Returns" (order 1234567890). Delete those three rows afterwards.
 function testWrite() {
   var post = function (body) { return doPost({ postData: { contents: JSON.stringify(body) } }).getContent(); };
   Logger.log('signup: ' + post({ type: 'signup', email: 'test@example.com' }));
@@ -207,6 +195,7 @@ function testWrite() {
     picks: [{ name: 'Ramen Hoodie', size: 'L' }, { name: 'Pineabur Bucket Hat', size: 'One size' }]
   }));
   Logger.log('swap: ' + post({
-    type: 'return', email: 'test@example.com', order: '1234567890', need: 'Size swap', details: 'Test: need an L instead of an M'
+    type: 'return', email: 'test@example.com', order: '1234567890', purchased: 'Dec 2',
+    need: 'Size swap', dropoff: 'Yes', details: 'Test: need an L instead of an M'
   }));
 }
