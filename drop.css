@@ -1,0 +1,51 @@
+/* The drop page (/drop). Loaded after styles.css and only by drop/index.html. */
+
+.drop-intro { padding-bottom: 0; }
+.drop-intro .lede { margin-bottom: 22px; }
+
+/* The home page countdown sits on black. Here it sits on white. */
+.drop-countdown { justify-content: center; gap: 22px; margin: 0 0 26px; color: var(--muted); }
+.drop-countdown .cd-unit b { color: var(--ink); font-size: 34px; }
+
+.drop-teasers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 36px auto 0; max-width: 520px; }
+.drop-teasers img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--soft); }
+
+.drop-shop { padding-top: 36px; }
+.drop-terms { margin: 0 0 22px; padding: 14px 16px; background: var(--soft); font-size: 15px; color: #3a3a3a; }
+.drop-terms strong { color: var(--ink); font-weight: 600; }
+
+.drop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; }
+@media (max-width: 900px) { .drop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .drop-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.drop-card .card-title { font-size: 17px; font-weight: 600; }
+.drop-card .card-meta { margin-bottom: 0; }
+.drop-card .price { margin: 6px 0 0; font-size: 16px; }
+.drop-note { margin: 8px 0 0; font-size: 14px; color: #3a3a3a; }
+.drop-sizes { border: 0; margin: 14px 0 0; padding: 0; min-width: 0; }
+.drop-sizes legend { padding: 0; margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.drop-card .btn { width: 100%; margin-top: 12px; }
+.drop-card .card-hint { min-height: 20px; }
+.drop-added { margin: 6px 0 0; min-height: 20px; font-size: 13px; color: var(--ok); }
+
+/* A piece with no photo yet: a flat tile in the garment colour. Never a stand-in picture. */
+.drop-tile { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 14px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #fff; }
+.drop-tile.is-light { color: var(--ink); }
+
+.drop-how h2 { margin-bottom: 4px; }
+.drop-help { margin: 20px 0 0; font-size: 15px; }
+@media (max-width: 800px) { .drop-how .policy { grid-template-columns: minmax(0, 1fr); } }
+
+/* The bag bar. */
+.dropbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #fff; border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+.dropbar-inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+.dropbar-items { flex: 1 1 auto; min-width: 0; font-size: 14px; }
+.dropbar-items summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; list-style: none; }
+.dropbar-items summary::-webkit-details-marker { display: none; }
+.dropbar-items summary::after { content: "Edit"; margin-left: 10px; font-weight: 400; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.dropbar-items[open] summary::after { content: "Hide"; }
+.dropbar-list { list-style: none; margin: 0 0 6px; padding: 0; max-height: 40vh; overflow: auto; }
+.dropbar-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+.dropbar-list button { background: none; border: 0; padding: 10px 0; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dropbar .btn { flex: 0 0 auto; min-width: 132px; }
+body.has-dropbar .site-footer { padding-bottom: 76px; }

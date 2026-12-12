@@ -1094,3 +1094,6 @@ button.card-tap {
   #crew .feature-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   #crew .feature-photo { order: -1; aspect-ratio: 16 / 10; max-height: none; }
 }
+
+/* Creator program: the note under the three steps about missing designs. */
+.stock-note { max-width: 640px; margin: -8px auto 22px; font-size: 14px; line-height: 1.5; color: var(--muted); }

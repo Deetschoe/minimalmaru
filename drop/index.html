@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minimaru — JJBA + OP drop</title>
+  <meta name="description" content="The Minimaru Clothing JJBA + OP drop. Pre-orders open December 23 at 3 PM EST and stay open for 2 weeks.">
+  <meta property="og:title" content="Minimaru — JJBA + OP drop">
+  <meta property="og:description" content="Pre-orders open December 23 at 3 PM EST and stay open for 2 weeks.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.minimaru.shop/drop">
+  <meta property="og:image" content="https://www.minimaru.shop/assets/drop/teaser-1.webp">
+  <link rel="canonical" href="https://www.minimaru.shop/drop">
+  <meta name="color-scheme" content="only light">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Wordmark font: loaded without holding up the first paint. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../drop.css">
+</head>
+<body>
+
+  <!--
+    The drop page. Everything that changes per drop (dates, pieces, prices, sizes, checkout links)
+    comes from ../drop-data.js, which is written by Shopify/drop-tools/drop.mjs. Do not type prices
+    or links into this file.
+
+    Pictures: real photos only, listed in drop.config.json. Never an AI-made picture.
+  -->
+
+  <div class="announce" id="drop-announce">JJBA + OP · December 23, 3 PM EST</div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="Minimaru Clothing home">
+        <img src="../assets/logo-sm.webp" alt="" width="36" height="36">
+        <span class="brand-name">Minimaru<span class="brand-sub"> Clothing</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Main">
+        <a href="../#shop">Shop</a>
+        <details class="nav-menu">
+          <summary>Collections</summary>
+          <div class="nav-menu-list">
+            <a href="../#c=one-piece">One Piece</a>
+            <a href="../#c=jojos-bizarre-adventure">JoJo's Bizarre Adventure</a>
+            <a href="../#c=demon-slayer">Demon Slayer</a>
+            <a href="../#c=japan">Japan</a>
+            <a href="../#c=pineabur">Pineabur</a>
+            <a href="../#slaps">Sticker Slaps</a>
+          </div>
+        </details>
+        <a class="nav-icon" href="../#search" aria-label="Search the shop"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro wrap drop-intro">
+      <p class="eyebrow" id="drop-eyebrow">Next drop</p>
+      <h1 id="drop-title">JJBA + OP drop.</h1>
+      <p class="lede" id="drop-lede">Pre-orders open December 23 at 3 PM EST. They stay open for 2 weeks, then close so production can begin.</p>
+      <p class="countdown drop-countdown" id="drop-countdown" hidden></p>
+      <div class="intro-actions" id="drop-actions">
+        <a class="btn btn-primary" href="../#crew">Get 15% off the drop</a>
+        <a class="btn" href="../#shop">Shop the current collection</a>
+      </div>
+      <!-- Blurred teasers, the same six files as on the home page. Shown only before the pieces are up. -->
+      <div class="drop-teasers" id="drop-teasers" aria-hidden="true">
+        <img src="../assets/drop/teaser-1.webp" alt="" width="640" height="640" decoding="async">
+        <img src="../assets/drop/teaser-2.webp" alt="" width="640" height="640" decoding="async">
+        <img src="../assets/drop/teaser-3.webp" alt="" width="640" height="640" decoding="async">
+        <img src="../assets/drop/teaser-4.webp" alt="" width="640" height="640" decoding="async">
+        <img src="../assets/drop/teaser-5.webp" alt="" width="640" height="640" decoding="async">
+        <img src="../assets/drop/teaser-6.webp" alt="" width="640" height="640" decoding="async">
+      </div>
+    </section>
+
+    <section class="wrap section drop-shop" id="drop-shop" hidden>
+      <p class="drop-terms" id="drop-terms"></p>
+      <div class="grid drop-grid" id="drop-grid"></div>
+    </section>
+
+    <section class="wrap section drop-how">
+      <h2>How a pre-order works</h2>
+      <div class="policy">
+        <div class="policy-item">
+          <h3>1. Order while it's open</h3>
+          <p>Pick your size and pay at checkout. When the window closes, the pieces are gone.</p>
+        </div>
+        <div class="policy-item">
+          <h3>2. We make what was ordered</h3>
+          <p>When pre-orders close, production begins. Each piece is made for the people who ordered it.</p>
+        </div>
+        <div class="policy-item">
+          <h3>3. It ships to you</h3>
+          <p><span id="drop-ship-line">The ship date is shown on this page before you pay.</span> You get a tracking email when it's on the way. If we ever run late, we email you and you choose: wait, or a full refund.</p>
+        </div>
+      </div>
+      <p class="drop-help">Size swaps and order help: <a href="../support">Support</a>.</p>
+    </section>
+  </main>
+
+  <!-- The bag. Appears once something is added. -->
+  <div class="dropbar" id="drop-bar" hidden>
+    <div class="wrap dropbar-inner">
+      <details class="dropbar-items" id="drop-bag">
+        <summary id="drop-bag-summary">Bag</summary>
+        <ul class="dropbar-list" id="drop-bag-list"></ul>
+      </details>
+      <a class="btn btn-primary" id="drop-checkout" href="#">Checkout</a>
+    </div>
+  </div>
+
+  <footer class="site-footer has-art">
+    <!-- The footer art. It fades in from the page colour. -->
+    <div class="footer-art" aria-hidden="true">
+      <img src="../assets/brand/footer-art.webp" alt="" width="1470" height="490" loading="lazy" decoding="async">
+    </div>
+    <div class="wrap footer-tag">
+      <img src="../assets/brand/mini-maru-tag.svg" alt="Minimaru" width="300" height="80" loading="lazy" decoding="async">
+    </div>
+    <div class="wrap footer-inner">
+      <span>© <span id="year">2026</span> Minimaru Clothing</span>
+      <span class="footer-links">
+        <a href="../support">Support</a>
+        <a href="https://www.etsy.com/shop/minimalanimeclothes" target="_blank" rel="noopener">Etsy</a>
+        <a class="ig" id="ig-link-footer" href="https://www.instagram.com/minimaruclothing/" target="_blank" rel="noopener" aria-label="Minimaru on Instagram" title="@minimaruclothing"><svg class="ig-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="../config.js"></script>
+  <script src="../nav.js"></script>
+  <script src="../drop-data.js"></script>
+  <script src="../drop.js"></script>
+</body>
+</html>
