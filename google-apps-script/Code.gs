@@ -40,7 +40,7 @@ var MAX_PICKS = 4;
 
 var SIGNUPS_HEADERS = ['Email', 'Signed up'];
 var CREATORS_HEADERS = [
-  'Received', 'Status', 'Name', 'Email', 'Based in', 'What are you into?', 'What do you make or post?', 'Link',
+  'Received', 'Status', 'Name', 'Email', 'Based in', 'What are you into?', 'Videos they would make', 'Link', 'Will post 3 videos',
   'Pick 1', 'Size 1', 'Pick 2', 'Size 2', 'Pick 3', 'Size 3', 'Pick 4', 'Size 4',
   'Notes'
 ];
@@ -118,9 +118,10 @@ function saveApplication(email, data) {
 
   if (!name || !location || !about || !make) return { ok: false, error: 'Missing answers' };
   if (!/^https?:\/\//i.test(link)) return { ok: false, error: 'Invalid link' };
+  if (data.videos !== 'Yes') return { ok: false, error: 'Must agree to post 3 videos' };
   if (picks.length < MIN_PICKS) return { ok: false, error: 'Pick at least ' + MIN_PICKS + ' design' + (MIN_PICKS === 1 ? '' : 's') };
 
-  var line = [new Date(), 'New', name, clean(email, 120), location, about, make, link];
+  var line = [new Date(), 'New', name, clean(email, 120), location, about, make, link, 'Yes'];
   var summary = [];
   for (var i = 0; i < MAX_PICKS; i++) {
     var p = picks[i] || {};
@@ -131,7 +132,7 @@ function saveApplication(email, data) {
   getSheet(CREATORS_TAB, CREATORS_HEADERS).appendRow(line);
 
   notify('New Minimaru creator application: ' + name,
-    name + ' <' + email + '>\n' + location + '\n' + link + '\n\nPicks: ' + summary.join(', ') + '\n\n' + about + '\n\n' + make, email);
+    name + ' <' + email + '>\n' + location + '\n' + link + '\n\nPicks: ' + summary.join(', ') + '\nAgreed to post 3 videos (25 to 30 s) wearing them.\n\nInto: ' + about + '\n\nVideos they would make: ' + make, email);
   return { ok: true };
 }
 
@@ -204,6 +205,7 @@ function testWrite() {
   Logger.log('application: ' + post({
     name: 'Test Person', email: 'test@example.com', location: 'Test City',
     about: 'Test answer one', make: 'Test answer two', link: 'https://example.com',
+    videos: 'Yes',
     picks: [{ name: 'Ramen Hoodie', size: 'L' }, { name: 'Pineabur Bucket Hat', size: 'One size' }]
   }));
   Logger.log('swap: ' + post({

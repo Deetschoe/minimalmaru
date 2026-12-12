@@ -19,7 +19,7 @@
   <!-- Wordmark font: loaded without holding up the first paint. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap"></noscript>
-  <link rel="stylesheet" href="styles.css?v=20261210j">
+  <link rel="stylesheet" href="styles.css?v=20261210m">
 </head>
 <body>
 
@@ -53,9 +53,14 @@
 
     <div id="screen-pick">
     <section class="intro wrap">
-      <p class="eyebrow">Creator program · Step 1 of 3</p>
-      <h1>Pick your favorite designs.</h1>
-      <p class="lede">Tap the designs you'd want for your content, up to 4. Next we'll ask your size, then three quick questions.</p>
+      <h1>Pick the pieces you'll wear.</h1>
+      <p class="lede">Choose up to 4 pieces you'd actually style and wear on camera. Next we'll ask your sizes, then a few quick questions.</p>
+      <!-- The deal, in three steps. Change the video count or length here and in the checkbox near the bottom. -->
+      <ol class="deal">
+        <li><span><b>Pick</b> the pieces that fit your style.</span></li>
+        <li><span><b>We send them</b> to you if it's a fit.</span></li>
+        <li><span><b>Post at least 3 videos</b> wearing them, about 25 to 30 seconds each.</span></li>
+      </ol>
       <p class="share-row">
         <button type="button" class="share-link" id="copy-link" data-url="https://www.minimaru.shop/creators">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
@@ -81,8 +86,8 @@
         <button type="button" class="back-link" id="back-to-designs">← Back to designs</button>
         <div class="section-head">
           <div>
-            <p class="eyebrow">Creator program · Step 2 of 3</p>
             <h2 id="sizes-title" tabindex="-1">Choose your sizes</h2>
+            <p class="muted step-of">Step 2 of 3</p>
           </div>
         </div>
         <div class="block" id="size-rows"></div>
@@ -96,8 +101,8 @@
         <button type="button" class="back-link" id="change-picks">← Back to sizes</button>
         <div class="section-head">
           <div>
-            <p class="eyebrow">Creator program · Step 3 of 3</p>
             <h2 id="apply-title" tabindex="-1">Your application</h2>
+            <p class="muted step-of">Step 3 of 3</p>
           </div>
           <p class="muted">Takes about two minutes.</p>
         </div>
@@ -141,9 +146,9 @@
             </div>
 
             <div class="field">
-              <label for="f-make">What do you like to make or post?</label>
+              <label for="f-make">What kind of videos would you make with these?</label>
               <textarea id="f-make" name="make" rows="3" maxlength="600" required></textarea>
-              <p class="hint">Fit checks, edits, vlogs, photos, skits — or what you'd want to try with these pieces.</p>
+              <p class="hint">Fit checks, styling, a day out, edits, skits. Anything where you're wearing the pieces.</p>
               <p class="error" data-for="make" role="alert" hidden></p>
             </div>
 
@@ -160,6 +165,14 @@
               <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
             </div>
           </fieldset>
+
+          <div class="field">
+            <label class="check" for="f-videos">
+              <input id="f-videos" name="videos" type="checkbox" value="Yes" required>
+              <span>If I'm picked, I'll post at least 3 videos wearing the pieces, about 25 to 30 seconds each.</span>
+            </label>
+            <p class="error" data-for="videos" role="alert" hidden></p>
+          </div>
 
           <p class="error form-error" id="form-error" role="alert" hidden></p>
           <button type="submit" class="btn btn-primary btn-wide" id="submit-btn">Submit</button>

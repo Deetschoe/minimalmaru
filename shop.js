@@ -61,6 +61,15 @@
       useThumb(im, p, f[1] || 1);
       a.appendChild(im);
       a.appendChild(el("span", "hero-cap", p.name));
+      // Price tag in the corner; on sale it shows the old price crossed out.
+      var tag = el("span", "hero-price");
+      tag.appendChild(el("b", "", money(p.price)));
+      if (p.was) {
+        var was = el("s", "", money(p.was));
+        was.setAttribute("aria-label", "Original price " + money(p.was));
+        tag.appendChild(was);
+      }
+      a.appendChild(tag);
       box.appendChild(a);
     });
     if (!box.children.length) box.hidden = true;
@@ -147,7 +156,7 @@
     var label = send.textContent;
     var busy = false;
     function say(text, bad) { msg.textContent = text; msg.classList.toggle("is-bad", !!bad); }
-    crewJoined.push(function () { form.hidden = true; say("You're in. Keep an eye on your inbox."); });
+    crewJoined.push(function () { form.hidden = true; say("You're in the crew. Keep an eye on your inbox."); });
     function joined() { crewJoined.forEach(function (fn) { fn(); }); }
 
     email.addEventListener("input", function () { email.removeAttribute("aria-invalid"); say(""); });
@@ -185,6 +194,9 @@
         if (!out || !out.ok) throw new Error("not saved");
         store(CREW_KEY);
         joined();
+        var zone = $("#drop"), peek = $("#peek");
+        if (zone) { zone.classList.add("is-welcomed"); setTimeout(function () { zone.classList.remove("is-welcomed"); }, 1400); }
+        if (peek) { peek.classList.add("is-playing"); setTimeout(function () { peek.classList.remove("is-playing"); }, 1600); }
       }).catch(function () {
         say("That didn't go through. Please try again.", true);
       }).then(function () {
@@ -204,6 +216,30 @@
       pitch.textContent = "Get a 15% discount code.";
       if ($("#drop-gone")) $("#drop-gone").hidden = true;
     }
+  }
+
+  // ---------- Silver logo: the highlight drifts toward the cursor ----------
+  function initSilver() {
+    var m = $("#silver"), hero = $(".hero");
+    if (!m || !hero) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var raf = 0, x = 30, y = 25;
+    hero.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      var r = m.getBoundingClientRect();
+      // Where the cursor is, relative to the logo, kept in a soft range so the shine never leaves the mark.
+      x = Math.max(-20, Math.min(120, ((e.clientX - r.left) / r.width) * 100));
+      y = Math.max(-20, Math.min(120, ((e.clientY - r.top) / r.height) * 100));
+      var hr = hero.getBoundingClientRect();
+      var hx = ((e.clientX - hr.left) / hr.width) * 100, hy = ((e.clientY - hr.top) / hr.height) * 100;
+      if (!raf) raf = requestAnimationFrame(function () {
+        raf = 0;
+        m.style.setProperty("--mx", x + "%");
+        m.style.setProperty("--my", y + "%");
+        hero.style.setProperty("--hx", hx + "%");
+        hero.style.setProperty("--hy", hy + "%");
+      });
+    });
   }
 
   // ---------- Pineabur on hover: the drop card one blinks, the creator one turns to look ----------
@@ -232,7 +268,7 @@
   }
 
   // ---------- calendar reminder: tap the drop line in the bar at the top ----------
-  // A Google Calendar event for DROP_AT, an hour long, named from the button's data-name.
+  // A Google Calendar event at exactly DROP_AT (3 PM, no end time: start and end are the same), named from the button's data-name.
   function initCalendar() {
     var btn = $("#drop-date"), box = $("#drop-cal"), link = $("#drop-cal-google");
     var at = CONFIG.DROP_AT ? new Date(CONFIG.DROP_AT) : null;
@@ -242,7 +278,7 @@
     var title = btn.getAttribute("data-name") || "Drop";
     link.href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
       "&text=" + encodeURIComponent("Minimaru " + title) +
-      "&dates=" + utc(at) + "/" + utc(new Date(at.getTime() + 36e5)) +
+      "&dates=" + utc(at) + "/" + utc(at) +
       "&details=" + encodeURIComponent("The Minimaru " + title + " opens now at https://www.minimaru.shop") +
       "&location=" + encodeURIComponent("https://www.minimaru.shop");
     function show(open) { box.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false"); }
@@ -559,29 +595,22 @@
     ["#ig-link-footer", ".crew-ig"].forEach(function (s) { var a = $(s); if (a) a.href = CONFIG.INSTAGRAM_URL; });
   }
   $("#year").textContent = String(new Date().getFullYear());
-  // Countdown to CONFIG.DROP_AT. Hidden once that time has passed.
+  // "11 days to go." in the drop section, from CONFIG.DROP_AT. No ticking clock on the home page.
   (function () {
-    var box = $("#countdown");
+    var box = $("#drop-when");
     var at = CONFIG.DROP_AT ? new Date(CONFIG.DROP_AT).getTime() : NaN;
     if (!box || isNaN(at)) return;
-    // Built once, then only the numbers change every second.
-    var parts = ["days", "hrs", "min", "sec"].map(function (label) {
-      var s = el("span", "cd-unit"), b = el("b", null, "0"), t = document.createTextNode(" " + label);
-      s.appendChild(b); s.appendChild(t); box.appendChild(s);
-      return { b: b, t: t };
-    });
-    function two(n) { return n < 10 ? "0" + n : String(n); }
-    var timer;
-    function tick() {
+    function show() {
       var ms = at - Date.now();
-      if (ms <= 0) { box.hidden = true; clearInterval(timer); return; }
-      var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
-      parts[0].b.textContent = String(d); parts[0].t.nodeValue = d === 1 ? " day" : " days";
-      parts[1].b.textContent = two(h); parts[2].b.textContent = two(m); parts[3].b.textContent = two(sec);
+      if (ms <= 0) { box.hidden = true; return; }
+      // Calendar days, so Dec 12 to Dec 23 reads "11 days to go" whatever the hour.
+      var a = new Date(at), n = new Date();
+      var d = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5);
+      box.textContent = d <= 0 ? "Drops today." : d === 1 ? "Drops tomorrow." : d + " days to go.";
       box.hidden = false;
     }
-    tick();
-    timer = setInterval(tick, 1000);
+    show();
+    setInterval(show, 60000);
   })();
   renderFeatured();
   renderFilters();
@@ -592,6 +621,7 @@
   initCrew();
   initCalendar();
   initBuddies();
+  initSilver();
   initPopup();
   route();
 })();

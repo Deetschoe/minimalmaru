@@ -319,12 +319,13 @@
       about: form.about.value.trim(),
       make: form.make.value.trim(),
       link: normalizeLink(form.link.value),
-      website: form.website.value
+      website: form.website.value,
+      videos: form.videos && form.videos.checked ? "Yes" : ""
     };
     var firstBad = null;
     function bad(name, msg) { fieldError(name, msg); if (!firstBad) firstBad = $('[name="' + name + '"]'); }
 
-    ["name", "email", "location", "about", "make", "link"].forEach(function (n) { fieldError(n, ""); });
+    ["name", "email", "location", "about", "make", "link", "videos"].forEach(function (n) { fieldError(n, ""); });
 
     // Picks
     var picksError = "";
@@ -338,8 +339,9 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) bad("email", "Enter a valid email so we can reply.");
     if (!data.location) bad("location", "Tell us roughly where you're based.");
     if (data.about.length < 3) bad("about", "Tell us a little about what you're into.");
-    if (data.make.length < 3) bad("make", "Tell us what you like to make or post.");
+    if (data.make.length < 3) bad("make", "Tell us what kind of videos you'd make.");
     if (!data.link) bad("link", "Paste a full link, like https://instagram.com/yourname.");
+    if (!data.videos) bad("videos", "Tick this box to apply: the program is 3 videos wearing the pieces.");
 
     if (firstBad) { firstBad.focus(); return null; }
 

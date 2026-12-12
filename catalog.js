@@ -518,12 +518,13 @@ window.MINIMARU_SLAPS = {
   ]
 };
 
-// The four photos in the home hero (a 2 x 2 grid): [product id, photo number].
+// The four photos in the home hero: [product id, photo number]. They sit in two staggered columns:
+// 1st and 4th are tall (best: full-body shots), 2nd and 3rd are square (best: close-ups). Mix the angles.
 window.MINIMARU_FEATURED = [
+  ["red-hair-pirate-jacket", 4],
+  ["pineabur-green-hoodie", 1],
   ["ramen-hoodie", 1],
   ["taiyaki-hoodie", 1],
-  ["red-hair-pirate-jacket", 4],
-  ["pineabur-green-hoodie", 2],
 ];
 
 // Order of the collection filter buttons on the home page.

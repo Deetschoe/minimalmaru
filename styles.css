@@ -797,12 +797,17 @@ button.card-tap {
 
 .hero {
   display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 56px;
-  grid-template-areas: "shot ." "shot text" "shot drop" "shot .";
-  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-areas: "shot ." "shot text" "shot .";
+  grid-template-rows: 1fr auto 1fr;
   padding-top: 32px;
 }
-/* Four favorites in a 2 x 2 grid. */
-.hero-grid { grid-area: shot; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-self: start; }
+/* Four favorites in two staggered columns: tall + square on the left, square + tall on the right. */
+.hero-shots { grid-area: shot; align-self: start; }
+.hero-grid { columns: 2; column-gap: 10px; }
+.hero-grid .hero-tile { break-inside: avoid; margin-bottom: 10px; }
+.hero-grid .hero-tile:nth-child(2), .hero-grid .hero-tile:nth-child(3) { aspect-ratio: 1; }
+.hero-grid .hero-tile:nth-child(3) img { object-position: 50% 30%; }
+.hero-grid .hero-tile:nth-child(2) img { object-position: 50% 40%; }
 .hero-text { grid-area: text; padding-top: 8px; }
 .hero-text .lede { margin-left: 0; margin-bottom: 24px; }
 .hero-text .intro-actions { justify-content: flex-start; }
@@ -828,6 +833,9 @@ button.card-tap {
 .drop-cal p { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
 .drop-cal .btn { white-space: nowrap; }
 .drop-fine { margin: 0 0 18px; font-size: 13px; color: #a9a9a9; }
+/* Three blurred teasers in a row under the drop name. */
+.soon-pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 18px; }
+.soon-pics img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #222; }
 .hero .countdown { margin-bottom: 4px; }
 .drop-pitch { margin: 22px 0 2px; font-size: 18px; color: #fff; }
 .drop-gone { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #ffcf6b; }
@@ -841,7 +849,7 @@ button.card-tap {
 
 @media (max-width: 800px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "shot" "drop"; grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "shot"; grid-template-rows: auto;
     padding-top: 32px;
   }
   .hero-text { text-align: center; padding: 0 0 28px; }
@@ -880,3 +888,209 @@ button.card-tap {
 }
 .series-note { max-width: 520px; margin: 6px 0 0; font-size: 14px; }
 .creators-title { font-size: clamp(30px, 4.2vw, 44px) !important; line-height: 1.1 !important; max-width: 14ch; }
+
+/* ---------- creator page: the deal, step labels, the 3-videos box ---------- */
+.deal { list-style: none; counter-reset: deal; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 860px; margin: 0 auto 26px; padding: 0; }
+.deal li { counter-increment: deal; flex: 1 1 220px; display: flex; gap: 10px; align-items: baseline; padding: 14px 16px; background: var(--soft); text-align: left; font-size: 15px; line-height: 1.4; }
+.deal li::before { content: counter(deal); flex: 0 0 auto; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; }
+.step-of { margin: 4px 0 0; font-size: 14px; }
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); cursor: pointer; font-size: 15px; line-height: 1.45; }
+.check input { flex: 0 0 auto; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ink); }
+
+/* Price tag on the home hero photos. */
+.hero-price { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; align-items: baseline; padding: 5px 9px; background: #fff; color: var(--ink); font-size: 13px; line-height: 1.2; }
+.hero-price b { font-weight: 700; color: var(--danger); }
+.hero-price s { color: var(--muted); font-size: 12px; }
+
+/* ---------- home: the Drop v1 section ----------
+   Full width, under the hero. A dark gradient that warms toward the bottom, then a hard stop into Pineabur yellow. */
+:root { --pineabur: #f1d067; }
+.dropzone { margin-top: 96px; color: #fff; }
+.dropzone-main { background: linear-gradient(to bottom, #121212 0%, #161513 55%, #3a3219 100%); }
+.dropzone-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; padding-top: 64px; padding-bottom: 64px; }
+.dropzone .soon-peek { right: 40px; bottom: calc(100% - 13px); width: 80px; }
+.dropzone .eyebrow { color: var(--pineabur); margin: 0 0 14px; }
+.dropzone h2 { margin: 0 0 14px; font-size: clamp(32px, 4.2vw, 52px); line-height: 1.05; letter-spacing: -.01em; color: #fff; }
+.dropzone .drop-pitch { margin: 0 0 6px; font-size: 20px; color: #fff; }
+.dropzone .drop-when { color: var(--pineabur); font-weight: 700; }
+.dropzone .drop-gone { margin: 0 0 22px; font-size: 14px; font-weight: 400; color: #a9a9a9; }
+.dropzone .crew-form .btn { background: var(--pineabur); color: var(--ink); border-color: var(--pineabur); }
+.dropzone .crew-form .btn:hover { background: #fff; border-color: #fff; }
+.dropzone .crew-msg, .dropzone .crew-msg a { color: #fff; }
+.dropzone .crew-msg.is-bad { color: #ffb4aa; }
+.dropzone .soon-pics { margin: 0; gap: 8px; }
+.dropzone-strip { background: var(--pineabur); color: var(--ink); }
+.dropzone-strip p { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 0 auto; padding-top: 14px; padding-bottom: 14px; font-size: 14px; font-weight: 600; text-align: center; }
+.dropzone-strip span + span::before { content: "·"; margin-right: 12px; }
+@media (max-width: 800px) {
+  .dropzone { margin-top: 72px; }
+  .dropzone-inner { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 48px; padding-bottom: 40px; }
+  .dropzone .soon-peek { right: 20px; width: 64px; bottom: calc(100% - 11px); }
+  .dropzone .drop-pitch { font-size: 18px; }
+  .dropzone-strip span + span::before { content: none; }
+  .dropzone-strip p { flex-direction: column; }
+}
+
+/* ---------- header: slimmer, the logo pinned to the far top left ---------- */
+.site-header .header-inner { max-width: none; padding: 0 28px; min-height: 54px; }
+.brand { gap: 8px; }
+.brand img { width: 28px; height: 28px; }
+.brand-name { font-size: 18px; }
+@media (max-width: 600px) {
+  .site-header .header-inner { padding: 0 16px; min-height: 52px; }
+  .brand img { width: 26px; height: 26px; }
+  .brand-name { font-size: 16px; }
+  .brand-sub { font-size: 8.5px; }
+}
+
+/* ---------- hero: "View all collections" under the four photos ---------- */
+.hero-all { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 4px; padding: 8px 0; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
+.hero-all span { display: inline-block; transition: transform .2s ease; text-decoration: none; }
+.hero-all:hover span { transform: translateY(3px); }
+
+/* ---------- hero: the logo mark in silver ----------
+   The logo is a mask; behind it sit a brushed-metal gradient, a slow sweeping glint, and a soft light that follows the cursor. */
+.hero-mark { width: 104px; height: 104px; margin: 0 0 22px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .16)) drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+.hero-mark .silver {
+  --mx: 30%; --my: 25%;
+  position: relative; display: block; width: 100%; height: 100%; overflow: hidden;
+  -webkit-mask: url("assets/logo.png") center / contain no-repeat; mask: url("assets/logo.png") center / contain no-repeat;
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .35) 18%, rgba(255, 255, 255, 0) 42%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 1px, rgba(0, 0, 0, .03) 1px 2px),
+    linear-gradient(160deg, #e6e8ea 0%, #9ba1a7 18%, #5c6167 34%, #d7dadd 50%, #767c82 64%, #3f444a 80%, #a9aeb3 100%);
+  transition: background-position .2s ease;
+}
+.hero-mark .silver::after {
+  content: ""; position: absolute; inset: -50%;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, .85) 50%, rgba(255, 255, 255, 0) 58%);
+  transform: translateX(-60%);
+  animation: silver-glint 5.5s ease-in-out infinite;
+}
+@keyframes silver-glint { 0%, 55% { transform: translateX(-60%); } 85%, 100% { transform: translateX(60%); } }
+@media (prefers-reduced-motion: reduce) { .hero-mark .silver::after { animation: none; display: none; } }
+@media (max-width: 800px) {
+  .hero-mark { width: 84px; height: 84px; margin: 0 auto 18px; }
+}
+
+/* =====================================================================
+   Home: "the hideout". Dark, full-width hero; the header goes dark with it.
+   ===================================================================== */
+.home .site-header { background: rgba(11, 11, 12, .92); color: #f2f2f2; border-bottom-color: #222; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.home .brand { color: #fff; }
+.home .brand img { filter: invert(1); }
+.home .nav-menu-list { color: var(--ink); }
+
+.hideout {
+  --hx: 70%; --hy: 40%;
+  position: relative; display: block; overflow: hidden; isolation: isolate;
+  max-width: none; margin: 0; padding: 0;
+  background: #0b0b0c; color: #f2f2f2;
+}
+/* Cursor spotlight and film grain over the dark. */
+.hideout::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(600px circle at var(--hx) var(--hy), rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 60%);
+}
+.hideout::after {
+  content: ""; position: absolute; inset: -50%; z-index: 3; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1s steps(4) infinite;
+}
+@keyframes grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } 100% { transform: translate(0, 0); } }
+
+/* The giant MINIMARU / ミニマル band, outlined in silver, drifting sideways. */
+.hideout-bg { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 2vh 0; pointer-events: none; }
+.hideout-band { display: flex; width: max-content; animation: band 60s linear infinite; }
+.hideout-band.is-low { animation-direction: reverse; animation-duration: 75s; }
+.hideout-band > div { display: flex; flex: 0 0 auto; }
+.hideout-band span, .hideout-band i {
+  padding-right: .35em; font-family: "Chakra Petch", var(--font); font-style: normal; font-weight: 700;
+  font-size: clamp(90px, 15vw, 230px); line-height: .95; letter-spacing: -.01em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1px rgba(210, 214, 220, .16);
+}
+.hideout-band i { font-family: var(--font); font-weight: 800; -webkit-text-stroke-color: rgba(241, 208, 103, .14); }
+@keyframes band { to { transform: translateX(-50%); } }
+
+.hideout-inner {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; align-items: center;
+  max-width: 1440px; min-height: min(86vh, 860px); margin: 0 auto; padding: 72px 48px 64px;
+}
+.hideout .hero-text { grid-area: auto; padding: 0; }
+.hideout-eyebrow { margin: 0 0 14px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--pineabur); }
+.hideout h1 { margin: 0 0 16px; font-size: clamp(44px, 5.6vw, 84px); line-height: .98; letter-spacing: -.025em; color: #fff; }
+.hideout .lede { margin: 0 0 30px; max-width: 30ch; font-size: 19px; color: #b9b9bd; }
+.hideout .intro-actions { justify-content: flex-start; gap: 12px; }
+.btn-crew { background: var(--pineabur); border-color: var(--pineabur); color: var(--ink); font-weight: 700; min-height: 50px; padding: 0 26px; }
+.btn-onyx { background: transparent; border-color: rgba(255, 255, 255, .5); color: #fff; min-height: 50px; padding: 0 22px; }
+@media (hover: hover) {
+  .btn-crew:hover:not(:disabled) { background: #fff; border-color: #fff; color: var(--ink); transform: translateY(-2px); }
+  .btn-onyx:hover:not(:disabled) { background: #fff; border-color: #fff; color: var(--ink); }
+}
+.btn-crew { transition: background .15s ease, transform .15s ease; }
+.hideout .hero-mark { width: 120px; height: 120px; margin: 0 0 26px; filter: drop-shadow(0 0 24px rgba(255, 255, 255, .12)) drop-shadow(0 8px 14px rgba(0, 0, 0, .6)); }
+.hideout .hero-mark .silver { background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, .4) 20%, rgba(255, 255, 255, 0) 45%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, rgba(0, 0, 0, .04) 1px 2px),
+    linear-gradient(160deg, #ffffff 0%, #c4c8cd 18%, #7f858b 34%, #f1f3f5 50%, #9399a0 64%, #5d6268 80%, #dfe2e6 100%); }
+
+/* The four photos, dealt like a hand of cards. Hover one and it straightens and lifts. */
+.hideout .hero-shots { grid-area: auto; justify-self: center; width: 100%; max-width: min(560px, 62vh); }
+.hideout .hero-grid { columns: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 22px; padding: 10px; }
+.hideout .hero-grid .hero-tile { margin: 0; aspect-ratio: 4 / 5; box-shadow: 0 18px 40px rgba(0, 0, 0, .55); outline: 1px solid rgba(255, 255, 255, .08);
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease; animation: deal .8s cubic-bezier(.2, .8, .2, 1) both; }
+.hideout .hero-grid .hero-tile:nth-child(1) { --r: -4deg; --y: 0px; animation-delay: .15s; }
+.hideout .hero-grid .hero-tile:nth-child(2) { --r: 3deg; --y: 34px; animation-delay: .27s; }
+.hideout .hero-grid .hero-tile:nth-child(3) { --r: 2.5deg; --y: -8px; animation-delay: .39s; }
+.hideout .hero-grid .hero-tile:nth-child(4) { --r: -3deg; --y: 26px; animation-delay: .51s; }
+.hideout .hero-grid .hero-tile { transform: translateY(var(--y)) rotate(var(--r)); }
+.hideout .hero-grid .hero-tile:nth-child(2) img, .hideout .hero-grid .hero-tile:nth-child(3) img { object-position: 50% 35%; }
+@keyframes deal { from { opacity: 0; transform: translateY(calc(var(--y) + 90px)) rotate(calc(var(--r) * -3)) scale(.92); } to { opacity: 1; transform: translateY(var(--y)) rotate(var(--r)); } }
+@media (hover: hover) {
+  .hideout .hero-grid .hero-tile:hover { z-index: 2; transform: translateY(calc(var(--y) - 10px)) rotate(0deg) scale(1.04); box-shadow: 0 28px 60px rgba(0, 0, 0, .7); }
+}
+.hideout .hero-all { margin-top: 40px; color: #fff; justify-content: center; }
+
+/* Arrival: "Welcome aboard." */
+.boarding {
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: #0b0b0c; color: #f2f2f2; cursor: pointer;
+  clip-path: inset(0 0 0 0); transition: clip-path .8s cubic-bezier(.7, 0, .2, 1);
+}
+.boarding[hidden] { display: none; }
+.boarding.is-gone { clip-path: inset(0 0 100% 0); }
+.boarding .boarding-mark { width: 120px; height: 120px; margin: 0; animation: board-in .7s cubic-bezier(.2, .8, .2, 1) both; filter: drop-shadow(0 0 30px rgba(255, 255, 255, .18)); }
+.boarding .silver { background: linear-gradient(160deg, #ffffff 0%, #c4c8cd 18%, #7f858b 34%, #f1f3f5 50%, #9399a0 64%, #5d6268 80%, #dfe2e6 100%); }
+.boarding p { margin: 0; font-size: 13px; letter-spacing: .4em; text-transform: uppercase; color: var(--pineabur); animation: board-in .7s .25s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes board-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* A fresh sign-up: the drop section flashes yellow once. */
+.dropzone.is-welcomed .dropzone-main { animation: welcomed 1.4s ease; }
+@keyframes welcomed { 0% { box-shadow: inset 0 0 0 0 rgba(241, 208, 103, 0); } 25% { box-shadow: inset 0 0 0 6px rgba(241, 208, 103, .9); } 100% { box-shadow: inset 0 0 0 0 rgba(241, 208, 103, 0); } }
+.dropzone { margin-top: 0; }
+.dropzone-main { padding-top: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hideout::after, .hideout-band { animation: none; }
+  .hideout .hero-grid .hero-tile { animation: none; }
+}
+@media (max-width: 900px) {
+  .hideout-inner { grid-template-columns: minmax(0, 1fr); gap: 40px; min-height: 0; padding: 48px 20px 44px; text-align: center; }
+  .hideout .hero-mark { width: 92px; height: 92px; margin: 0 auto 20px; }
+  .hideout .lede { margin-left: auto; margin-right: auto; font-size: 17px; }
+  .hideout .intro-actions { justify-content: center; }
+  .hideout .hero-shots { max-width: 520px; }
+  .hideout .hero-grid { gap: 14px 12px; padding: 4px; }
+  .hideout .hero-grid .hero-tile:nth-child(2) { --y: 22px; }
+  .hideout .hero-grid .hero-tile:nth-child(4) { --y: 18px; }
+  .hideout .hero-all { margin-top: 30px; justify-content: center; }
+}
+
+/* Sign-up photo: the orange beanie shot, kept wide like the camera took it (not cropped to a box). */
+#crew .feature-inner { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; }
+#crew .feature-photo { aspect-ratio: 16 / 10; max-height: none; object-position: 36% 45%; }
+@media (max-width: 1000px) {
+  #crew .feature-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  #crew .feature-photo { order: -1; aspect-ratio: 16 / 10; max-height: none; }
+}

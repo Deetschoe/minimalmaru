@@ -17,11 +17,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Wordmark font: loaded without holding up the first paint. -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlaps&amp;display=swap"></noscript>
-  <link rel="stylesheet" href="styles.css?v=20261210j">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlapsMINIMARU&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&amp;text=Minimaru%20ClothingCLOTHINGStickerSlapsMINIMARU&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="styles.css?v=20261212i">
 </head>
-<body>
+<body class="home">
+  <!-- First visit in a session: a quick dark reveal with the silver logo, then it lifts away. Tap to skip.
+       Skipped for people who turn motion off. The script just below decides; shop.js is not needed. -->
+  <div class="boarding" id="boarding" hidden aria-hidden="true">
+    <div class="hero-mark boarding-mark"><span class="silver"></span></div>
+    <p>Welcome aboard.</p>
+  </div>
+  <script>
+    (function () {
+      var b = document.getElementById("boarding");
+      try {
+        if (sessionStorage.getItem("minimaru-aboard")) return;
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        sessionStorage.setItem("minimaru-aboard", "1");
+      } catch (e) { return; }
+      b.hidden = false;
+      function go() { b.classList.add("is-gone"); setTimeout(function () { b.remove(); }, 900); }
+      var t = setTimeout(go, 1500);
+      b.addEventListener("click", function () { clearTimeout(t); go(); });
+    })();
+  </script>
 
   <!-- Tapping the bar offers a Google Calendar reminder for the drop (made from DROP_AT in config.js; the event is
        named after data-name). -->
@@ -60,38 +80,74 @@
 
   <main>
 
-    <!-- Hero: four real photos, the intro, and the next drop (countdown, calendar reminder, email sign-up).
-         Next drop? Change its name here and in the announcement bar at the top (text and data-name), and DROP_AT in config.js. -->
-    <section class="hero wrap">
-      <!-- Four favorites, filled in by shop.js from MINIMARU_FEATURED in catalog.js. -->
-      <div class="hero-grid" id="featured" aria-label="Favorites"></div>
-      <div class="hero-text">
-        <h1>Minimal anime apparel.</h1>
-        <p class="lede">Japanese-inspired design with our own embroidered art.</p>
-        <p class="intro-actions">
-          <a class="btn btn-primary" href="#shop">See the collection</a>
-        </p>
+    <!-- Hero ("the hideout"): dark, full width. Behind it, a giant silver MINIMARU / ミニマル band drifts sideways, with
+         film grain and a soft light that follows the cursor. In front: the silver logo, the intro, two buttons, and the four
+         real product photos dealt in like a hand of cards. All of it is CSS and real photos: no AI art. -->
+    <section class="hero hideout" id="top">
+      <div class="hideout-bg" aria-hidden="true">
+        <div class="hideout-band"><div><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i></div><div><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i></div></div>
+        <div class="hideout-band is-low"><div><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i></div><div><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i><span>MINIMARU</span><i>ミニマル</i></div></div>
       </div>
-      <div class="soon" id="drop">
-        <!-- Pineabur blinks and wiggles on hover (once every 10 s). The blink frame is the same drawing with the eyes
-             closed, edited by hand from the original: no AI art. -->
-        <span class="soon-peek" id="peek" title="Pineabur is our little mascot: a pineapple bear and huge anime fan, inspired by the ramen shops of Japan. He only eats his ramen with pineapple in it.">
-          <img src="assets/brand/pineabur-peek.webp" alt="" width="260" height="278" decoding="async">
-          <img class="peek-blink" src="assets/brand/pineabur-peek-blink.webp" alt="" width="260" height="278" decoding="async">
-        </span>
-        <h2 id="drop-title">Drop v1 is dropping.</h2>
-        <p class="drop-fine">One Piece and JJBA inspired designs.</p>
-        <p class="countdown" id="countdown" hidden></p>
-        <p class="drop-pitch" id="drop-pitch">Get <strong>15% off</strong> the drop.</p>
-        <p class="drop-gone" id="drop-gone">Once the drop starts, the code is gone.</p>
-        <form class="crew-form" id="drop-form" data-msg="drop-msg" novalidate>
-          <label class="sr-only" for="drop-email">Your email</label>
-          <input id="drop-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Your email" maxlength="120" aria-describedby="drop-msg" required>
-          <div class="hp" aria-hidden="true"><label for="drop-website">Leave this empty</label><input id="drop-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-          <button type="submit" class="btn">Get my code</button>
-        </form>
-        <p class="crew-msg" id="drop-msg" role="status"></p>
-        <p class="soon-note">Pre-orders stay open for 2 weeks, then close so production can begin. Get any two clothing pieces and shipping is free.</p>
+      <div class="hideout-inner">
+        <div class="hero-text">
+          <!-- The logo mark in brushed silver: the logo file is a mask over a metal gradient (initSilver in shop.js). -->
+          <div class="hero-mark" aria-hidden="true"><span class="silver" id="silver"></span></div>
+          <p class="hideout-eyebrow">Est. 2020 · Original embroidered art</p>
+          <h1>Minimal anime apparel.</h1>
+          <p class="lede">Japanese-inspired design with our own embroidered art.</p>
+          <p class="intro-actions">
+            <a class="btn btn-crew" href="#drop">Join the crew</a>
+            <a class="btn btn-onyx" href="#shop">Shop the collection</a>
+          </p>
+        </div>
+        <!-- Four favorites, filled in by shop.js from MINIMARU_FEATURED in catalog.js. -->
+        <div class="hero-shots">
+          <div class="hero-grid" id="featured" aria-label="Favorites"></div>
+          <a class="hero-all" href="#shop">View all collections <span aria-hidden="true">&darr;</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Drop v1: its own full-width section. Dark gradient that cuts hard into Pineabur yellow at the bottom strip.
+         "N days to go" is filled in by shop.js from DROP_AT in config.js. Next drop? Change the name here, in the
+         announcement bar at the top (text and data-name), and DROP_AT in config.js. -->
+    <section class="dropzone" id="drop" aria-labelledby="drop-title">
+      <div class="dropzone-main">
+        <div class="wrap dropzone-inner">
+          <!-- Pineabur blinks and wiggles on hover (once every 10 s). The blink frame is the same drawing with the eyes
+               closed, edited by hand from the original: no AI art. -->
+          <span class="soon-peek" id="peek" title="Pineabur is our little mascot: a pineapple bear and huge anime fan, inspired by the ramen shops of Japan. He only eats his ramen with pineapple in it.">
+            <img src="assets/brand/pineabur-peek.webp" alt="" width="260" height="278" decoding="async">
+            <img class="peek-blink" src="assets/brand/pineabur-peek-blink.webp" alt="" width="260" height="278" decoding="async">
+          </span>
+          <div class="dropzone-text">
+            <p class="eyebrow">Drop v1 · One Piece + JJBA</p>
+            <h2 id="drop-title">Sign up for Drop v1.</h2>
+            <p class="drop-pitch" id="drop-pitch"><span class="drop-when" id="drop-when" hidden></span> Get <strong>15% off</strong> the drop.</p>
+            <p class="drop-gone" id="drop-gone">Once the drop starts, the code is gone.</p>
+            <form class="crew-form" id="drop-form" data-msg="drop-msg" novalidate>
+              <label class="sr-only" for="drop-email">Your email</label>
+              <input id="drop-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Your email" maxlength="120" aria-describedby="drop-msg" required>
+              <div class="hp" aria-hidden="true"><label for="drop-website">Leave this empty</label><input id="drop-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+              <button type="submit" class="btn">Get my code</button>
+            </form>
+            <p class="crew-msg" id="drop-msg" role="status"></p>
+          </div>
+          <!-- Blurred teasers of the six Drop v1 designs. The blur is saved into the files, so nobody can un-blur them.
+               They come from the design renders (the owner's call, Dec 12 2026); swap in real sample photos when they arrive.
+               To change them, see "assets/drop/" in the README. -->
+          <div class="soon-pics" aria-hidden="true">
+          <img src="assets/drop/teaser-1.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
+          <img src="assets/drop/teaser-2.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
+          <img src="assets/drop/teaser-3.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
+          <img src="assets/drop/teaser-4.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
+          <img src="assets/drop/teaser-5.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
+          <img src="assets/drop/teaser-6.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
+          </div>
+        </div>
+      </div>
+      <div class="dropzone-strip">
+        <p class="wrap"><span>Free shipping on any two clothing pieces</span><span>Pre-orders stay open 2 weeks</span></p>
       </div>
     </section>
 
@@ -161,7 +217,7 @@
           <p class="crew-msg" id="crew-msg" role="status"></p>
           <p class="hint">Unsubscribe any time. <a class="crew-ig" href="https://www.instagram.com/minimaruclothing/" target="_blank" rel="noopener">Follow us on Instagram</a></p>
         </div>
-        <img class="feature-photo" src="assets/brand/signup-photo.webp?v=2" alt="Pineabur air freshener hanging in a car" width="800" height="1000" loading="lazy" decoding="async">
+        <img class="feature-photo" src="assets/brand/signup-beanie.webp" alt="Smiling in our orange beanie with the embroidered eyes, outside on a sunny afternoon" width="1600" height="900" loading="lazy" decoding="async">
       </div>
     </section>
 
@@ -265,8 +321,8 @@
   </dialog>
 
   <script src="config.js"></script>
-  <script src="catalog.js?v=20261210j"></script>
-  <script src="shop.js?v=20261210j"></script>
+  <script src="catalog.js?v=20261210m"></script>
+  <script src="shop.js?v=20261212h"></script>
   <script src="nav.js"></script>
 </body>
 </html>
